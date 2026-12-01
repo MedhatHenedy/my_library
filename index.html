@@ -2,23 +2,70 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#176b55"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="مكتبتي"><link rel="icon" href="icons/icon-192.png" type="image/png"><link rel="apple-touch-icon" href="icons/icon-192.png"><title>مكتبتي الخاصة</title>
+<meta name="theme-color" content="#176b55"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="مكتبتي"><link rel="icon" href="icons/icon-192.png" type="image/png"><link rel="apple-touch-icon" href="icons/icon-192.png"><title>مكتبتي الخاصة</title><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js" defer></script>
 <style>
 :root{--green:#176b55;--green-dark:#145342;--pale:#eaf4ef;--bg:#f2f7f3;--ink:#24332c;--muted:#78847d;--line:#e2ebe5;--red:#a83d35;--white:#fff}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif}button,input,textarea,select{font:inherit}button{cursor:pointer;border:0;border-radius:13px;padding:12px 16px;background:var(--green);color:#fff;font-weight:600}button:active{transform:scale(.98)}button.secondary{background:var(--pale);color:var(--green)}button.danger{background:#fff0ed;color:#a83d35}button.small{padding:8px 11px;font-size:13px}.top{background:linear-gradient(135deg,#145342,#20785f);color:#fff;padding:17px max(16px,calc((100% - 1000px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.brand{font-size:22px;font-weight:800}.sub{font-size:12px;color:#dcece4;margin-top:5px}.wrap{max-width:1000px;margin:auto;padding:16px}.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:14px}.search{flex:1;min-width:180px;padding:13px;border:1px solid var(--line);border-radius:14px;background:#fff}.panel{background:var(--white);border:1px solid var(--line);border-radius:24px;padding:20px;margin:14px 0;box-shadow:0 5px 20px #173e2a08}.hidden{display:none!important}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}.book{background:white;border:1px solid var(--line);border-radius:18px;padding:16px;min-height:175px;display:flex;flex-direction:column;gap:9px}.cover{height:76px;border-radius:13px;background:linear-gradient(135deg,#176b55,#3a9475);color:#f4dfb3;display:grid;place-items:center;font-size:30px}.book h3{margin:0;font-size:17px}.muted{color:var(--muted);font-size:13px}.book-actions{display:flex;gap:7px;margin-top:auto;flex-wrap:wrap}.book-top{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}.book-title{font-size:23px;font-weight:800;margin:4px 0 16px}.big-action{width:100%;padding:19px 14px;font-size:21px;border-radius:20px;margin:5px 0 10px}.import-action{width:100%;padding:17px;font-size:19px;border-radius:19px;background:var(--pale);color:var(--green);margin:5px 0 10px}.hint{color:var(--muted);line-height:1.9;text-align:center;font-size:14px;margin:4px 0 10px}.toc h3{font-size:20px;margin:0 0 18px}.tree{display:flex;flex-direction:column;gap:9px}.tree-node{display:flex;align-items:center;gap:5px;min-width:0}.tree-node.depth-1{margin-right:22px}.tree-node.depth-2{margin-right:44px}.tree-node.depth-3{margin-right:66px}.node-title{flex:1;min-width:0;text-align:right;background:var(--pale);color:var(--green);font-size:17px;font-weight:700;padding:15px 13px;border-radius:17px;white-space:normal;line-height:1.5}.node-title.active{background:#d9eee3;outline:2px solid #b9d9c8}.node-tools{display:flex;gap:4px;flex:0 0 auto}.node-tools button{width:45px;height:48px;padding:0;font-size:21px;border-radius:15px}.node-tools .plus{background:var(--pale);color:var(--green)}.node-tools .edit{background:var(--pale);color:var(--green)}.node-tools .del{background:#fff0ed;color:#a83d35}.layout{display:grid;grid-template-columns:1fr;gap:14px}.reader h1{margin-top:0}.reader-content{line-height:2.05;font-size:18px;overflow-wrap:anywhere}.reader-content img{max-width:100%}.reader-content table{border-collapse:collapse;width:100%}.reader-content td,.reader-content th{border:1px solid #bbb;padding:7px}.editor{min-height:300px;border:1px solid var(--line);border-radius:14px;padding:14px;background:white;line-height:1.9;outline:none}.editor:focus{border-color:var(--green)}.editbar{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.editbar button{padding:8px 11px}.field{display:grid;gap:6px;margin:10px 0}.field label{color:var(--muted)}.field input,.field select{padding:12px;border:1px solid var(--line);border-radius:12px;background:white;width:100%}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.notice{background:#eef6f1;border:1px solid #d5e5da;border-radius:14px;padding:12px;color:#315344;font-size:13px;line-height:1.8}.empty{text-align:center;padding:35px 15px;color:var(--muted);line-height:1.9}.footer{font-size:12px;color:var(--muted);text-align:center;padding:20px}
 @media(max-width:600px){.top{padding:14px}.wrap{padding:10px}.panel{padding:15px;border-radius:21px}.big-action{font-size:20px;padding:18px 10px}.import-action{font-size:18px}.node-title{font-size:15px;padding:13px 9px}.node-tools button{width:39px;height:44px}.tree-node.depth-1{margin-right:12px}.tree-node.depth-2{margin-right:24px}.tree-node.depth-3{margin-right:36px}.reader-content{font-size:17px}}
+
+:root{--cover-shadow:0 12px 24px #172b201f}
+body{min-height:100vh;transition:background .25s,color .25s}
+body[data-theme="cream"]{--bg:#f4efe5;--pale:#eee5d5;--green:#80613d;--green-dark:#62492e;--line:#e8ddca}
+body[data-theme="night"]{--bg:#17211f;--ink:#edf3ef;--muted:#a8b8af;--white:#202d29;--pale:#2c4038;--green:#79b99a;--green-dark:#4f9272;--line:#34483f}
+body[data-theme="rose"]{--bg:#f8edf0;--pale:#f4dfe6;--green:#9b526d;--green-dark:#74384e;--line:#ecd8df}
+body[data-theme="blue"]{--bg:#edf3f8;--pale:#dceaf4;--green:#386d91;--green-dark:#28536f;--line:#d9e4ed}
+body[data-bg-image="yes"]{background-size:cover;background-position:center;background-attachment:fixed;background-repeat:no-repeat}
+.top{box-shadow:0 5px 25px #102e241c}
+.grid{grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:19px}
+.book{position:relative;background:var(--white);border:1px solid var(--line);border-radius:18px;padding:12px;min-height:280px;box-shadow:0 7px 22px #102e2410;transition:transform .2s,box-shadow .2s;overflow:hidden}
+.book:hover{transform:translateY(-4px);box-shadow:0 14px 30px #102e2420}
+.cover{height:190px;width:100%;border-radius:10px 15px 15px 10px;position:relative;overflow:hidden;display:grid;place-items:center;background:linear-gradient(135deg,#174c3d,#39866b);color:#f4dfb3;font-size:42px;box-shadow:var(--cover-shadow);isolation:isolate}
+.cover:before{content:"";position:absolute;inset:0 auto 0 0;width:12px;background:#0002;border-left:1px solid #ffffff30;z-index:1}
+.cover:after{content:"";position:absolute;inset:8px;border:1px solid #ffffff55;border-radius:5px;pointer-events:none}
+.cover img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0;z-index:0}
+.cover.has-image:before,.cover.has-image:after{z-index:2}
+.book h3{font-size:16px;line-height:1.5;margin:3px 0 0;color:var(--ink)}
+.book-actions{gap:6px}.book-actions button{flex:1;min-width:65px}
+.cover-upload{display:block;text-align:center;background:var(--pale);color:var(--green);padding:8px 7px;border-radius:10px;font-size:12px;font-weight:700;cursor:pointer}
+.cover-upload input{display:none}
+.settings-panel{display:none}.settings-panel.open{display:block}
+.theme-options{display:flex;gap:9px;flex-wrap:wrap}
+.theme-chip{border:2px solid var(--line);border-radius:12px;padding:9px 13px;background:var(--white);color:var(--ink);font-size:13px}
+.theme-chip.active{border-color:var(--green);box-shadow:0 0 0 2px #176b5520}
+body[data-theme="night"] .panel,body[data-theme="night"] .book{box-shadow:0 6px 24px #0002}
+body[data-theme="night"] .search,body[data-theme="night"] .field input,body[data-theme="night"] .field select,body[data-theme="night"] .editor{background:#263630;color:#edf3ef;border-color:#40564b}
+@media(max-width:600px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.book{padding:9px;min-height:255px}.cover{height:155px}.book-actions{flex-direction:column}.book-actions button{width:100%}}
+
+
+.code-tools{display:grid;gap:9px;background:var(--pale);padding:12px;border-radius:14px;margin:10px 0}
+.code-tools select,.code-tools textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--white);color:var(--ink)}
+.code-tools textarea{min-height:130px;direction:ltr;text-align:left;font-family:Consolas,monospace;white-space:pre;tab-size:4}
+.code-block{direction:ltr;text-align:left;unicode-bidi:plaintext;background:#1e1e2e!important;color:#e6e6ef!important;padding:16px!important;border-radius:12px;overflow-x:auto;white-space:pre!important;line-height:1.65!important;font-size:14px!important;margin:16px 0;page-break-inside:avoid;break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.code-block code{font-family:Consolas,"Courier New",monospace!important;direction:ltr!important;text-align:left!important;white-space:pre!important}
 </style>
 </head>
 <body>
 <header class="top"><div><div class="brand">📚 مكتبتي الخاصة</div><div class="sub">كتبك، أبوابك، وفصولك… بتنظيمك أنت</div></div><div class="row"><button class="secondary" onclick="showHome()">الرئيسية</button><button class="secondary" onclick="backup()">نسخة احتياطية</button><button class="secondary" onclick="document.getElementById('restoreFile').click()">استعادة نسخة</button><input id="restoreFile" type="file" accept=".json,application/json" class="hidden" onchange="restoreBackup(event)"></div></header>
 <main class="wrap">
 <section id="home">
- <div class="toolbar"><input id="search" class="search" placeholder="ابحث عن كتاب..." oninput="renderBooks()"><button onclick="newBook()">＋ إضافة كتاب</button><button class="secondary" onclick="document.getElementById('importDoc').click()">استيراد Word</button><input id="importDoc" type="file" accept=".docx" class="hidden" onchange="importWord(event)"></div>
+ <div class="toolbar"><input id="search" class="search" placeholder="ابحث عن كتاب..." oninput="renderBooks()"><button onclick="newBook()">＋ إضافة كتاب</button><button class="secondary" onclick="toggleSettings()">🎨 المظهر</button><button class="secondary" onclick="document.getElementById('importDoc').click()">استيراد Word</button><input id="importDoc" type="file" accept=".docx" class="hidden" onchange="importWord(event)"></div>
  <div class="notice">يتم حفظ الكتب تلقائيًا على هذا الجهاز. استخدم «نسخة احتياطية» بانتظام لنقل مكتبتك أو استعادتها على جهاز آخر.</div>
+ <div id="appearancePanel" class="panel settings-panel">
+  <div class="book-top"><h3 style="margin:0">🎨 تخصيص شكل المكتبة</h3><button class="small secondary" onclick="toggleSettings()">إغلاق</button></div>
+  <div class="field"><label>اختر لون وخلفية المكتبة</label><div class="theme-options">
+   <button class="theme-chip" data-theme-choice="green" onclick="setTheme('green')">🌿 أخضر</button>
+   <button class="theme-chip" data-theme-choice="cream" onclick="setTheme('cream')">📜 بيج</button>
+   <button class="theme-chip" data-theme-choice="blue" onclick="setTheme('blue')">🌊 أزرق</button>
+   <button class="theme-chip" data-theme-choice="rose" onclick="setTheme('rose')">🌸 وردي</button>
+   <button class="theme-chip" data-theme-choice="night" onclick="setTheme('night')">🌙 داكن</button>
+  </div></div>
+  <div class="field"><label>أو اختر صورة من جهازك لتكون خلفية المكتبة</label><input id="backgroundFile" type="file" accept="image/*" onchange="setBackground(event)"></div>
+  <div class="row"><button class="small secondary" onclick="clearBackground()">إزالة صورة الخلفية</button><span class="muted">التغييرات تحفظ تلقائيًا على هذا الجهاز.</span></div>
+ </div>
  <div id="books" class="grid" style="margin-top:16px"></div>
 </section>
 <section id="bookView" class="hidden">
- <div class="book-top"><button class="secondary" onclick="showHome()">← المكتبة</button><div class="row"><button class="secondary" onclick="editBookInfo()">إعدادات الكتاب</button><button class="secondary" onclick="exportBook()">تصدير HTML</button></div></div>
+ <div class="book-top"><button class="secondary" onclick="showHome()">← المكتبة</button><div class="row"><button class="secondary" onclick="editBookInfo()">إعدادات الكتاب</button><button class="secondary" onclick="exportBook()">تصدير HTML</button><button onclick="exportBookPDF()">📄 تصدير PDF</button></div></div>
  <div class="book-title" id="openBookTitle"></div>
  <div class="panel" style="padding:18px">
   <button class="big-action" onclick="addRootNode()">＋ إضافة باب جديد</button>
@@ -36,9 +83,16 @@
  <button class="small secondary" onclick="cmd('bold')"><b>عريض</b></button><button class="small secondary" onclick="cmd('italic')"><i>مائل</i></button><button class="small secondary" onclick="cmd('underline')"><u>تحته خط</u></button>
  <button class="small secondary" onclick="cmd('insertUnorderedList')">• قائمة</button><button class="small secondary" onclick="cmd('insertOrderedList')">١. قائمة مرقمة</button>
  <select onchange="formatBlock(this.value);this.value=''" style="padding:7px;border-radius:8px;border:1px solid #ddd"><option value="">نوع العنوان</option><option value="H1">عنوان كبير</option><option value="H2">عنوان فرعي</option><option value="H3">عنوان أصغر</option><option value="P">نص عادي</option></select>
- <button class="small secondary" onclick="insertLink()">إضافة رابط</button>
+ <button class="small secondary" onclick="insertLink()">إضافة رابط</button><button class="small secondary" onclick="toggleCodeTools()">⌨️ إضافة كود برمجي</button>
  </div>
  <div id="editor" class="editor" contenteditable="true" spellcheck="true"></div>
+  <div id="codeTools" class="code-tools hidden">
+   <strong>إضافة كود برمجي</strong><label>لغة البرمجة</label>
+   <select id="codeLanguage"><option value="python">Python</option><option value="cpp">C++</option><option value="c">C</option><option value="html">HTML</option><option value="css">CSS</option><option value="javascript">JavaScript</option><option value="sql">SQL</option><option value="bash">Bash</option><option value="json">JSON</option><option value="plaintext">نص عادي</option></select>
+   <label>الصق الكود هنا</label><textarea id="codeInput" spellcheck="false" placeholder="الصق الكود البرمجي هنا..."></textarea>
+   <div class="row"><button type="button" onclick="insertCodeBlock()">إدراج الكود في الكتاب</button><button type="button" class="secondary" onclick="toggleCodeTools()">إغلاق</button></div>
+   <div class="muted">الكود يظهر باتجاه صحيح وخلفية داكنة، مع تلوين الكلمات البرمجية عند توفر الإنترنت.</div>
+  </div>
  <div class="row" style="margin-top:12px"><button onclick="saveNode()">حفظ</button><button class="secondary" onclick="cancelEdit()">إلغاء</button><button class="danger" id="deleteNodeBtn" onclick="deleteNode()">حذف القسم</button></div>
 </section>
 <div class="footer">مكتبتي الخاصة • الإصدار الأول • الحفظ محلي على جهازك</div>
@@ -50,7 +104,7 @@ function uid(){return 'n'+Date.now().toString(36)+Math.random().toString(36).sli
 function load(){try{books=JSON.parse(localStorage.getItem(DB)||'[]')}catch(e){books=[]}renderBooks()}
 function persist(){localStorage.setItem(DB,JSON.stringify(books))}
 function showHome(){$('home').classList.remove('hidden');$('bookView').classList.add('hidden');$('editorPanel').classList.add('hidden');currentBook=null;renderBooks()}
-function renderBooks(){let q=($('search').value||'').trim().toLowerCase();let list=books.filter(b=>(b.title+' '+(b.author||'')+' '+(b.category||'')).toLowerCase().includes(q));$('books').innerHTML=list.length?list.map(b=>`<div class="book"><div class="cover">📖</div><h3>${esc(b.title)}</h3><div class="muted">${esc(b.author||'مؤلف غير محدد')} • ${countNodes(b.nodes)} عنوان</div><div class="book-actions"><button class="small" onclick="openBook('${b.id}')">فتح الكتاب</button><button class="small secondary" onclick="removeBook('${b.id}')">حذف</button></div></div>`).join(''):`<div class="empty" style="grid-column:1/-1">${books.length?'لا توجد نتائج مطابقة.':'مكتبتك فارغة. ابدأ بإضافة أول كتاب.'}</div>`}
+function renderBooks(){let q=($('search').value||'').trim().toLowerCase();let list=books.filter(b=>(b.title+' '+(b.author||'')+' '+(b.category||'')).toLowerCase().includes(q));$('books').innerHTML=list.length?list.map(b=>`<div class="book"><div class="cover ${b.cover?'has-image':''}">${b.cover?`<img src="${b.cover}" alt="غلاف ${esc(b.title)}">`:'📖'}</div><h3>${esc(b.title)}</h3><div class="muted">${esc(b.author||'مؤلف غير محدد')} • ${countNodes(b.nodes)} عنوان</div><label class="cover-upload">🖼️ ${b.cover?'تغيير الغلاف':'إضافة غلاف'}<input type="file" accept="image/*" onchange="setBookCover(event,'${b.id}')"></label><div class="book-actions"><button class="small" onclick="openBook('${b.id}')">فتح الكتاب</button><button class="small secondary" onclick="removeBook('${b.id}')">حذف</button></div></div>`).join(''):`<div class="empty" style="grid-column:1/-1">${books.length?'لا توجد نتائج مطابقة.':'مكتبتك فارغة. ابدأ بإضافة أول كتاب.'}</div>`}
 function countNodes(nodes){return (nodes||[]).reduce((n,x)=>n+1+countNodes(x.children||[]),0)}
 function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function newBook(){let title=prompt('اسم الكتاب:');if(!title||!title.trim())return;let author=prompt('اسم المؤلف (اختياري):')||'';let b={id:uid(),title:title.trim(),author,nodes:[],created:Date.now()};books.unshift(b);persist();renderBooks();openBook(b.id)}
@@ -60,7 +114,7 @@ function editBookInfo(){let t=prompt('اسم الكتاب:',currentBook.title);i
 function nodeKind(depth){return ['باب','فصل','مبحث','مطلب'][depth]||'قسم'}
 function renderTree(){let out='';function walk(nodes,depth){nodes.forEach(n=>{let id=esc(n.id),kind=nodeKind(depth);out+=`<div class="tree-node depth-${depth}" data-node="${id}"><button class="node-title ${currentNode===n.id?'active':''}" onclick="readNode('${id}')"><span style="opacity:.65;font-size:12px">${kind} • </span>${esc(n.title)}</button><div class="node-tools">${depth<3?`<button class="plus" title="إضافة ${nodeKind(depth+1)}" onclick="addChild('${id}')">＋</button>`:''}<button class="edit" title="تحرير" onclick="editNode('${id}')">✎</button><button class="del" title="حذف" onclick="deleteSpecificNode('${id}')">×</button></div></div>`;walk(n.children||[],depth+1)})}walk(currentBook.nodes,0);$('tree').innerHTML=out||'<div class="empty">لم تضف أبوابًا بعد. ابدأ بزر «إضافة باب جديد».</div>'}
 function findNode(nodes,id,parent=null){for(let n of nodes){if(n.id===id)return {node:n,parent};let r=findNode(n.children||[],id,n);if(r)return r}return null}
-function readNode(id){let r=findNode(currentBook.nodes,id);if(!r)return;currentNode=id;renderTree();$('reader').innerHTML=`<div class="row" style="justify-content:space-between"><span class="muted">قسم من الكتاب</span><button class="small secondary" onclick="editNode('${id}')">تحرير هذا القسم</button></div><h1>${esc(r.node.title)}</h1><div class="reader-content">${r.node.content||'<p class="muted">لا يوجد محتوى بعد. اضغط تحرير لإضافة النص.</p>'}</div>`}
+function readNode(id){let r=findNode(currentBook.nodes,id);if(!r)return;currentNode=id;renderTree();$('reader').innerHTML=`<div class="row" style="justify-content:space-between"><span class="muted">قسم من الكتاب</span><button class="small secondary" onclick="editNode('${id}')">تحرير هذا القسم</button></div><h1>${esc(r.node.title)}</h1><div class="reader-content">${r.node.content||'<p class="muted">لا يوجد محتوى بعد. اضغط تحرير لإضافة النص.</p>'}</div>`;if(window.hljs)setTimeout(()=>document.querySelectorAll('#reader pre.code-block code').forEach(x=>{try{hljs.highlightElement(x)}catch(e){}}),50)}
 function addRootNode(){if(!currentBook)return;createNode(currentBook.nodes,0)}
 function addChild(parentId){let found=findNode(currentBook.nodes,parentId);if(!found)return;let depth=0;let locate=(nodes,d)=>{for(const n of nodes){if(n.id===parentId){depth=d;return true}if(locate(n.children||[],d+1))return true}return false};locate(currentBook.nodes,0);if(depth>=3)return;found.node.children=found.node.children||[];createNode(found.node.children,depth+1)}
 function createNode(target,depth){const title=prompt('اكتب عنوان '+nodeKind(depth)+':');if(!title||!title.trim())return;const node={id:uid(),title:title.trim(),content:'',children:[]};target.push(node);persist();currentNode=node.id;renderTree();editNode(node.id);$('bookMeta').textContent=(currentBook.author||'')+' • '+countNodes(currentBook.nodes)+' عنوان'}
@@ -73,12 +127,58 @@ function deleteNode(){if(editId)deleteSpecificNode(editId);cancelEdit()}
 function cmd(c){$('editor').focus();document.execCommand(c,false,null)}
 function formatBlock(tag){if(tag){$('editor').focus();document.execCommand('formatBlock',false,tag)}}
 function insertLink(){let u=prompt('أدخل الرابط:');if(u){$('editor').focus();document.execCommand('createLink',false,u)}}
-function backup(){let blob=new Blob([JSON.stringify({app:'مكتبتي الخاصة',version:1,exported:new Date().toISOString(),books},null,2)],{type:'application/json'});download(blob,'my-library-backup-'+new Date().toISOString().slice(0,10)+'.json')}
-function restoreBackup(e){let f=e.target.files[0];if(!f)return;let rd=new FileReader();rd.onload=()=>{try{let data=JSON.parse(rd.result);if(!Array.isArray(data.books))throw Error();if(!confirm('استبدال المكتبة الحالية بالنسخة الاحتياطية؟'))return;books=data.books;persist();showHome();alert('تمت استعادة المكتبة.')}catch(x){alert('ملف النسخة الاحتياطية غير صالح.')}};rd.readAsText(f);e.target.value=''}
+
+function toggleCodeTools(){$('codeTools').classList.toggle('hidden')}
+function escapeCode(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function insertCodeBlock(){
+ const code=$('codeInput').value;
+ if(!code.trim()){alert('الصق الكود أولاً.');return}
+ const lang=$('codeLanguage').value;
+ const html='<pre class="code-block"><code class="language-'+lang+'">'+escapeCode(code)+'</code></pre><p><br></p>';
+ $('editor').focus();document.execCommand('insertHTML',false,html);
+ $('codeInput').value='';$('codeTools').classList.add('hidden');
+}
+function collectBookHTML(b){
+ let html=`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(b.title)}</title>
+ <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+ <style>body{font-family:Tahoma,Arial,sans-serif;max-width:900px;margin:35px auto;padding:24px;line-height:2;color:#222}
+ h1,h2,h3,h4{color:#17483d;page-break-after:avoid}.book-cover-title{text-align:center;margin:50px 0 70px}
+ .reader-content img{max-width:100%}pre.code-block{direction:ltr;text-align:left;unicode-bidi:plaintext;background:#1e1e2e!important;color:#e6e6ef!important;padding:16px;border-radius:10px;overflow-x:auto;white-space:pre;line-height:1.65;font-size:12px;page-break-inside:avoid;break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ pre.code-block code{font-family:Consolas,"Courier New",monospace;white-space:pre;direction:ltr;text-align:left}
+ @page{margin:18mm}@media print{body{max-width:none;margin:0;padding:0}pre.code-block{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}}</style></head>
+ <body><div class="book-cover-title"><h1>${esc(b.title)}</h1><p>${esc(b.author||'')}</p></div>`;
+ function walk(ns,depth){ns.forEach(n=>{let tag=depth===0?'h2':depth===1?'h3':'h4';html+=`<${tag}>${esc(n.title)}</${tag}><div class="reader-content">${n.content||''}</div>`;walk(n.children||[],depth+1)})}
+ walk(b.nodes||[],0);
+ html+=`<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"><\/script><script>document.querySelectorAll('pre.code-block code').forEach(x=>{try{hljs.highlightElement(x)}catch(e){}});<\/script></body></html>`;
+ return html;
+}
+function exportBookPDF(){
+ if(!currentBook)return;
+ const w=window.open('','_blank');
+ if(!w){alert('اسمح بفتح النوافذ المنبثقة للمكتبة ثم حاول مرة أخرى.');return}
+ w.document.open();w.document.write(collectBookHTML(currentBook));w.document.close();
+ w.onload=()=>setTimeout(()=>{w.focus();w.print()},1200);
+}
+
+function backup(){let blob=new Blob([JSON.stringify({app:'مكتبتي الخاصة',version:2,exported:new Date().toISOString(),books,preferences},null,2)],{type:'application/json'});download(blob,'my-library-backup-'+new Date().toISOString().slice(0,10)+'.json')}
+function restoreBackup(e){let f=e.target.files[0];if(!f)return;let rd=new FileReader();rd.onload=()=>{try{let data=JSON.parse(rd.result);if(!Array.isArray(data.books))throw Error();if(!confirm('استبدال المكتبة الحالية بالنسخة الاحتياطية؟'))return;books=data.books;if(data.preferences)preferences={...preferences,...data.preferences};persist();savePreferences();applyPreferences();showHome();alert('تمت استعادة المكتبة.')}catch(x){alert('ملف النسخة الاحتياطية غير صالح.')}};rd.readAsText(f);e.target.value=''}
 function download(blob,name){let a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
-function exportBook(){let b=currentBook;let html=`<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>${esc(b.title)}</title><style>body{font-family:Tahoma;max-width:850px;margin:40px auto;padding:20px;line-height:2}h1,h2,h3{color:#17483d}</style><h1>${esc(b.title)}</h1><p>${esc(b.author||'')}</p>`;function walk(ns){ns.forEach(n=>{html+=`<h2>${esc(n.title)}</h2>${n.content||''}`;walk(n.children||[])})}walk(b.nodes);html+='</html>';download(new Blob([html],{type:'text/html;charset=utf-8'}),safeName(b.title)+'.html')}
+function exportBook(){let b=currentBook;let html=collectBookHTML(b);download(new Blob([html],{type:'text/html;charset=utf-8'}),safeName(b.title)+'.html')}
 function safeName(s){return (s||'book').replace(/[\\/:*?"<>|]/g,'_')}
 async function importWord(e,into=false){let f=e.target.files[0];if(!f)return;if(!f.name.toLowerCase().endsWith('.docx')){alert('يرجى اختيار ملف Word بصيغة DOCX.');return}try{if(!window.mammoth){await new Promise((res,rej)=>{let s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js';s.onload=res;s.onerror=rej;document.head.appendChild(s)})}let buf=await f.arrayBuffer();let result=await mammoth.convertToHtml({arrayBuffer:buf});let title=f.name.replace(/\.docx$/i,'');if(into&&currentBook){let n={id:uid(),title,content:result.value,children:[]};currentBook.nodes.push(n);persist();renderTree();readNode(n.id);alert('تم استيراد الملف كقسم جديد داخل الكتاب.')}else{let b={id:uid(),title,author:'',nodes:[{id:uid(),title:'محتوى الكتاب',content:result.value,children:[]}],created:Date.now()};books.unshift(b);persist();renderBooks();openBook(b.id);alert('تم إنشاء كتاب من ملف Word.')} }catch(err){alert('تعذر استيراد الملف. تأكد من اتصال الإنترنت وأن الملف بصيغة DOCX.')}e.target.value=''}
+
+const PREFS='my_personal_library_preferences_v1';
+let preferences={theme:'green',background:''};
+function loadPreferences(){try{preferences={...preferences,...JSON.parse(localStorage.getItem(PREFS)||'{}')}}catch(e){}applyPreferences()}
+function savePreferences(){try{localStorage.setItem(PREFS,JSON.stringify(preferences))}catch(e){alert('مساحة التخزين لا تكفي لحفظ الصورة. جرّب صورة أصغر.')}}
+function applyPreferences(){document.body.dataset.theme=preferences.theme||'green';if(preferences.background){document.body.dataset.bgImage='yes';document.body.style.backgroundImage='linear-gradient(#ffffffaa,#ffffffaa),url("'+preferences.background+'")'}else{document.body.dataset.bgImage='no';document.body.style.backgroundImage=''}document.querySelectorAll('[data-theme-choice]').forEach(x=>x.classList.toggle('active',x.dataset.themeChoice===(preferences.theme||'green')))}
+function toggleSettings(){$('appearancePanel').classList.toggle('open')}
+function setTheme(theme){preferences.theme=theme;savePreferences();applyPreferences()}
+function setBackground(e){let f=e.target.files&&e.target.files[0];if(!f)return;if(!f.type.startsWith('image/')){alert('اختر ملف صورة صحيحًا.');return}if(f.size>2*1024*1024){alert('يفضل اختيار صورة أقل من 2 ميجابايت حتى لا تمتلئ مساحة التخزين.');e.target.value='';return}let r=new FileReader();r.onload=()=>{preferences.background=r.result;savePreferences();applyPreferences()};r.readAsDataURL(f);e.target.value=''}
+function clearBackground(){preferences.background='';savePreferences();applyPreferences();$('backgroundFile').value=''}
+function setBookCover(e,id){let f=e.target.files&&e.target.files[0];if(!f)return;if(!f.type.startsWith('image/')){alert('اختر صورة غلاف صحيحة.');return}if(f.size>2*1024*1024){alert('حجم الغلاف كبير. اختر صورة أقل من 2 ميجابايت.');e.target.value='';return}let r=new FileReader();r.onload=()=>{let b=books.find(x=>x.id===id);if(!b)return;b.cover=r.result;try{persist();renderBooks()}catch(err){alert('تعذر حفظ الغلاف بسبب امتلاء مساحة التخزين.');b.cover=''}};r.readAsDataURL(f)}
+
+loadPreferences();
 load();
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
 </script>
