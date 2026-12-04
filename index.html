@@ -36,6 +36,14 @@ body[data-theme="night"] .panel,body[data-theme="night"] .book{box-shadow:0 6px 
 body[data-theme="night"] .search,body[data-theme="night"] .field input,body[data-theme="night"] .field select,body[data-theme="night"] .editor{background:#263630;color:#edf3ef;border-color:#40564b}
 @media(max-width:600px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.book{padding:9px;min-height:255px}.cover{height:155px}.book-actions{flex-direction:column}.book-actions button{width:100%}}
 
+
+/* كتل الأكواد المستوردة من Word */
+.reader-content .code-wrap{direction:ltr;text-align:left;margin:18px 0;border:1px solid #263b34;border-radius:14px;overflow:hidden;background:#17231f;color:#e7f3ec;box-shadow:0 5px 16px #102e2418}
+.reader-content .code-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;background:#263b34;color:#d7e9df;font:12px system-ui}
+.reader-content .code-head button{padding:6px 11px;border-radius:8px;background:#d9eee3;color:#145342;font-size:12px}
+.reader-content pre{direction:ltr;text-align:left;white-space:pre;overflow-x:auto;margin:0;padding:16px;color:#e7f3ec;font:14px/1.8 ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;tab-size:4}
+.reader-content pre code{font:inherit;color:inherit}
+
 </style>
 </head>
 <body>
@@ -119,10 +127,69 @@ function restoreBackup(e){let f=e.target.files[0];if(!f)return;let rd=new FileRe
 function download(blob,name){let a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
 function exportBook(){let b=currentBook;let html=`<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>${esc(b.title)}</title><style>body{font-family:Tahoma;max-width:850px;margin:40px auto;padding:20px;line-height:2}h1,h2,h3{color:#17483d}</style><h1>${esc(b.title)}</h1><p>${esc(b.author||'')}</p>`;function walk(ns){ns.forEach(n=>{html+=`<h2>${esc(n.title)}</h2>${n.content||''}`;walk(n.children||[])})}walk(b.nodes);html+='</html>';download(new Blob([html],{type:'text/html;charset=utf-8'}),safeName(b.title)+'.html')}
 function safeName(s){return (s||'book').replace(/[\\/:*?"<>|]/g,'_')}
+function codeText(el){return (el.innerText||el.textContent||'').replace(/\u00a0/g,' ').replace(/\r/g,'').trimEnd()}
+function looksLikeCode(el){
+ const t=codeText(el).trim();
+ if(!t)return false;
+ const strong=[
+  /^<!doctype\s+html/i,/^<\/?[a-z][\w:-]*(?:\s[^>]*)?>\s*$/i,
+  /^(?:const|let|var|function|return|if|else|for|while|switch|case|break|class|new|import|export|async|await)\b/,
+  /^(?:def|print|from|import|elif|lambda|pass|class|try|except|return)\b/,
+  /^#include\b/,/^(?:public|private|protected|static|void|int|string|double|float|bool)\b/,
+  /^(?:console\.|document\.|window\.|alert\(|prompt\(|printf\(|cout\s*<<)/,
+  /^\s*[{}[\]();]+;?$/, /=>|===|!==|==|!=|&&|\|\|/,
+  /<\/?[a-z][\w-]*>|<\/?[a-z][\w-]*\s+[^>]+>/i,
+  /^\s*(?:@media|[.#][\w-]+\s*\{|[\w-]+\s*:\s*[^;]+;)/,
+  /^\s*(?:\/\/|\/\*|\*\/|#\s)/,
+  /[{};]\s*$/
+ ];
+ if(strong.some(r=>r.test(t)))return true;
+ // أسطر الكود القصيرة ذات الأقواس والرموز البرمجية، مع تجنب الجمل العربية.
+ const symbols=(t.match(/[{}();=<>[\]]/g)||[]).length;
+ const latin=(t.match(/[A-Za-z]/g)||[]).length;
+ const arabic=(t.match(/[\u0600-\u06FF]/g)||[]).length;
+ return latin>=5 && arabic===0 && symbols>=2 && t.length<180;
+}
+function escapeCode(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function codeBlockHTML(code){
+ return `<div class="code-wrap"><div class="code-head"><span>💻 كود برمجي</span><button type="button" onclick="copyCode(this)">نسخ الكود</button></div><pre><code>${escapeCode(code)}</code></pre></div>`;
+}
+function copyCode(btn){
+ const code=btn.closest('.code-wrap')?.querySelector('code')?.innerText||'';
+ if(!code)return;
+ const done=()=>{const old=btn.textContent;btn.textContent='تم النسخ ✓';setTimeout(()=>btn.textContent=old,1400)};
+ if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(code).then(done).catch(()=>fallbackCopy(code,done));
+ else fallbackCopy(code,done);
+}
+function fallbackCopy(value,done){
+ const area=document.createElement('textarea');area.value=value;area.style.position='fixed';area.style.opacity='0';document.body.appendChild(area);area.select();
+ try{document.execCommand('copy');done()}catch(e){alert('تعذر النسخ تلقائيًا؛ حدد الكود وانسخه يدويًا.')}
+ area.remove();
+}
+function prepareImportedCode(doc){
+ // تحويل الفقرات البرمجية المتجاورة إلى كتلة واحدة، مع احترام كتل PRE القادمة من Word.
+ const body=doc.body;
+ [...body.querySelectorAll('pre')].forEach(pre=>{
+  if(!pre.closest('.code-wrap')){const code=pre.querySelector('code')?.textContent||pre.textContent;pre.outerHTML=codeBlockHTML(code)}
+ });
+ let el=body.firstElementChild;
+ while(el){
+  if(el.tagName!=='P'||!looksLikeCode(el)){el=el.nextElementSibling;continue}
+  const lines=[];let cursor=el;
+  while(cursor&&cursor.tagName==='P'&&looksLikeCode(cursor)){
+   lines.push(codeText(cursor));const next=cursor.nextElementSibling;cursor.remove();cursor=next;
+  }
+  const holder=doc.createElement('div');holder.innerHTML=codeBlockHTML(lines.join('\n'));
+  const inserted=holder.firstElementChild;
+  if(cursor)body.insertBefore(inserted,cursor);else body.appendChild(inserted);
+  el=inserted.nextElementSibling;
+ }
+}
 function wordHtmlToNodes(html){
  const doc=new DOMParser().parseFromString(html,'text/html');
- // استيراد النصوص والعناوين فقط؛ نتجاهل الصور والجداول.
+ // الصور والجداول غير داخلة في هذا التحويل؛ الأكواد تُعالج قبل بناء الفهرس.
  doc.querySelectorAll('table,img,figure').forEach(x=>x.remove());
+ prepareImportedCode(doc);
  const blocks=[...doc.body.children].filter(el=>/^(H1|H2|H3|P|UL|OL|BLOCKQUOTE|PRE|DIV)$/.test(el.tagName));
  const headings=blocks.filter(el=>/^H[1-3]$/.test(el.tagName));
  if(!headings.length){
@@ -176,7 +243,12 @@ async function importWord(e,into=false){
        "p[style-name='Heading 3'] => h3:fresh",
        "p[style-name='العنوان 1'] => h1:fresh",
        "p[style-name='العنوان 2'] => h2:fresh",
-       "p[style-name='العنوان 3'] => h3:fresh"
+       "p[style-name='العنوان 3'] => h3:fresh",
+        "p[style-name='Code'] => pre:fresh",
+        "p[style-name='Source Code'] => pre:fresh",
+        "p[style-name='HTML Code'] => pre:fresh",
+        "p[style-name='الكود'] => pre:fresh",
+        "p[style-name='شفرة'] => pre:fresh"
      ]
    });
    const nodes=wordHtmlToNodes(result.value);
