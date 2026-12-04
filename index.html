@@ -251,18 +251,37 @@ async function importWord(e,into=false){
         "p[style-name='شفرة'] => pre:fresh"
      ]
    });
-   const nodes=wordHtmlToNodes(result.value);
+     const title=f.name.replace(/\.docx$/i,'');
+   // يختار المستخدم في كل مرة هل يريد بناء فهرس هرمي أم استيراد الملف كوحدة واحدة.
+   const choice=prompt(
+     'كيف تريد استيراد ملف Word؟\\n\\n1 - تقسيم تلقائي إلى أبواب وفصول ومباحث حسب عناوين Word\\n2 - بدون تقسيم: استيراد الملف كاملًا داخل قسم واحد\\n\\nاكتب 1 أو 2:',
+     '1'
+   );
+   if(choice===null)return;
+   if(!['1','2'].includes(choice.trim())){alert('اختيار غير صحيح. اكتب 1 للتقسيم أو 2 للاستيراد دون تقسيم.');return}
+   let nodes;
+   if(choice.trim()==='1'){
+     nodes=wordHtmlToNodes(result.value);
+   }else{
+     const doc= new DOMParser().parseFromString(result.value,'text/html');
+     prepareImportedCode(doc);
+     const content=doc.body.innerHTML.trim();
+     nodes=content?[{id:uid(),title,content,children:[]}]:[];
+   }
    if(!nodes.length){alert('لم أجد نصوصًا أو عناوين قابلة للاستيراد في الملف.');return}
-   const title=f.name.replace(/\.docx$/i,'');
    if(into&&currentBook){
      currentBook.nodes.push(...nodes);
      persist();renderTree();
      $('bookMeta').textContent=(currentBook.author||'')+' • '+countNodes(currentBook.nodes)+' عنوان';
-     alert('تم استيراد الكتاب وتقسيمه إلى أبواب وفصول ومباحث حسب أنماط العناوين في Word.');
+     alert(choice.trim()==='1'
+       ? 'تم الاستيراد مع تقسيم المحتوى حسب عناوين Word.'
+       : 'تم استيراد الملف كاملًا داخل قسم واحد دون تقسيم.');
    }else{
      const b={id:uid(),title,author:'',nodes,created:Date.now()};
      books.unshift(b);persist();renderBooks();openBook(b.id);
-     alert('تم إنشاء الكتاب واستيراد فهرسه الهرمي ونصوصه.');
+     alert(choice.trim()==='1'
+       ? 'تم إنشاء الكتاب وتقسيمه حسب عناوين Word.'
+       : 'تم إنشاء الكتاب واستيراد الملف كاملًا دون تقسيم.');
    }
  }catch(err){
    console.error(err);
