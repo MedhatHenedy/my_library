@@ -43,6 +43,18 @@ body[data-theme="night"] .search,body[data-theme="night"] .field input,body[data
 .reader-content .code-head button{padding:6px 11px;border-radius:8px;background:#d9eee3;color:#145342;font-size:12px}
 .reader-content pre{direction:ltr;text-align:left;white-space:pre;overflow-x:auto;margin:0;padding:16px;color:#e7f3ec;font:14px/1.8 ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;tab-size:4}
 .reader-content pre code{font:inherit;color:inherit}
+/* أقسام المكتبة وأدوات تنسيق الكتب */
+.shelves{display:flex;gap:8px;overflow-x:auto;padding:5px 1px 12px;margin-top:15px}
+.shelf-btn{white-space:nowrap;background:var(--white);color:var(--ink);border:1px solid var(--line);padding:10px 13px;border-radius:13px;font-size:13px}
+.shelf-btn.active{background:var(--green);color:white;border-color:var(--green)}
+.book-meta-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.book-tag{font-size:11px;padding:4px 8px;border-radius:20px;background:var(--pale);color:var(--green)}
+.book-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.book-tools label{font-size:13px;color:var(--muted)}
+.book-tools input[type=color],.editbar input[type=color]{width:38px;height:36px;padding:2px;border:1px solid var(--line);border-radius:9px;background:var(--white)}
+.editor .book-note{padding:13px 15px;margin:12px 0;border-right:4px solid var(--green);background:var(--pale);border-radius:10px}
+.editor blockquote{margin:12px 0;padding:12px 16px;border-right:4px solid #c49a45;background:#fbf5e8;border-radius:10px;color:#6e5428}
+@media print{.top,.toolbar,.shelves,.book-tools,.book-actions,.node-tools,.big-action,.import-action,.hint,.footer,button{display:none!important}.wrap{max-width:none;padding:0}.panel{box-shadow:none;border:0}.reader-content{font-size:16px}}
 
 </style>
 </head>
@@ -64,11 +76,25 @@ body[data-theme="night"] .search,body[data-theme="night"] .field input,body[data
   <div class="field"><label>أو اختر صورة من جهازك لتكون خلفية المكتبة</label><input id="backgroundFile" type="file" accept="image/*" onchange="setBackground(event)"></div>
   <div class="row"><button class="small secondary" onclick="clearBackground()">إزالة صورة الخلفية</button><span class="muted">التغييرات تحفظ تلقائيًا على هذا الجهاز.</span></div>
  </div>
- <div id="books" class="grid" style="margin-top:16px"></div>
+ <div class="shelves" id="shelves">
+   <button class="shelf-btn active" data-shelf="all" onclick="setShelf('all')">📚 كل الكتب</button>
+   <button class="shelf-btn" data-shelf="draft" onclick="setShelf('draft')">📝 تحت الإنشاء</button>
+   <button class="shelf-btn" data-shelf="عام" onclick="setShelf('عام')">📖 عامة</button>
+   <button class="shelf-btn" data-shelf="إسلامي" onclick="setShelf('إسلامي')">☪️ إسلامية</button>
+   <button class="shelf-btn" data-shelf="طبي" onclick="setShelf('طبي')">🩺 طبية</button>
+   <button class="shelf-btn" data-shelf="برمجة" onclick="setShelf('برمجة')">💻 برمجة</button>
+  </div>
+  <div id="shelfHeading" class="muted">كل الكتب</div>
+  <div id="books" class="grid" style="margin-top:12px"></div>
 </section>
 <section id="bookView" class="hidden">
- <div class="book-top"><button class="secondary" onclick="showHome()">← المكتبة</button><div class="row"><button class="secondary" onclick="editBookInfo()">إعدادات الكتاب</button><button class="secondary" onclick="exportBook()">تصدير HTML</button></div></div>
+ <div class="book-top"><button class="secondary" onclick="showHome()">← المكتبة</button><div class="row"><button class="secondary" onclick="editBookInfo()">إعدادات الكتاب</button><button class="secondary" onclick="exportBook()">تصدير HTML</button><button class="secondary" onclick="printBook()">طباعة / PDF</button></div></div>
  <div class="book-title" id="openBookTitle"></div>
+  <div class="panel book-tools">
+   <label>لون الكتاب:</label><input id="bookColor" type="color" value="#176b55" onchange="setBookColor(this.value)">
+   <label>القسم:</label><span id="bookCategoryLabel" class="book-tag"></span>
+   <button class="small" onclick="publishBook()">✓ إنهاء الكتاب ونقله للمكتبة</button>
+  </div>
  <div class="panel" style="padding:18px">
   <button class="big-action" onclick="addRootNode()">＋ إضافة باب جديد</button>
   <button class="import-action" onclick="document.getElementById('importIntoBook').click()">استيراد Word كفصل</button>
@@ -84,6 +110,11 @@ body[data-theme="night"] .search,body[data-theme="night"] .field input,body[data
  <div class="editbar">
  <button class="small secondary" onclick="cmd('bold')"><b>عريض</b></button><button class="small secondary" onclick="cmd('italic')"><i>مائل</i></button><button class="small secondary" onclick="cmd('underline')"><u>تحته خط</u></button>
  <button class="small secondary" onclick="cmd('insertUnorderedList')">• قائمة</button><button class="small secondary" onclick="cmd('insertOrderedList')">١. قائمة مرقمة</button>
+  <label class="small secondary" style="display:flex;align-items:center;gap:5px;border-radius:10px;padding:7px 10px">لون الخط <input type="color" value="#24332c" onchange="applyColor(this.value)"></label>
+  <label class="small secondary" style="display:flex;align-items:center;gap:5px;border-radius:10px;padding:7px 10px">تمييز <input type="color" value="#fff0a8" onchange="applyHighlight(this.value)"></label>
+  <select onchange="setEditorSize(this.value);this.value=''" style="padding:7px;border-radius:8px;border:1px solid #ddd"><option value="">حجم الخط</option><option value="2">صغير</option><option value="3">عادي</option><option value="4">كبير</option><option value="5">أكبر</option><option value="6">عنوان</option></select>
+  <select onchange="setEditorFont(this.value);this.value=''" style="padding:7px;border-radius:8px;border:1px solid #ddd"><option value="">نوع الخط</option><option value="Tahoma">Tahoma</option><option value="Arial">Arial</option><option value="Georgia">Georgia</option><option value="Traditional Arabic">Traditional Arabic</option></select>
+  <button class="small secondary" onclick="insertNote()">▣ مربع ملاحظة</button><button class="small secondary" onclick="cmd('formatBlock','BLOCKQUOTE')">❝ اقتباس</button><button class="small secondary" onclick="insertDivider()">— فاصل</button>
  <select onchange="formatBlock(this.value);this.value=''" style="padding:7px;border-radius:8px;border:1px solid #ddd"><option value="">نوع العنوان</option><option value="H1">عنوان كبير</option><option value="H2">عنوان فرعي</option><option value="H3">عنوان أصغر</option><option value="P">نص عادي</option></select>
  <button class="small secondary" onclick="insertLink()">إضافة رابط</button>
  </div>
@@ -93,18 +124,21 @@ body[data-theme="night"] .search,body[data-theme="night"] .field input,body[data
 <div class="footer">مكتبتي الخاصة • الإصدار الأول • الحفظ محلي على جهازك</div>
 </main>
 <script>
-const DB='my_personal_library_v1';let books=[],currentBook=null,currentNode=null,editId=null;
+const DB='my_personal_library_v1';let books=[],currentBook=null,currentNode=null,editId=null,activeShelf='all';
 const $=id=>document.getElementById(id);
 function uid(){return 'n'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
-function load(){try{books=JSON.parse(localStorage.getItem(DB)||'[]')}catch(e){books=[]}renderBooks()}
+function load(){try{books=JSON.parse(localStorage.getItem(DB)||'[]');books.forEach(b=>{b.category=b.category||'عام';b.status=b.status||'published';b.color=b.color||'#176b55'})}catch(e){books=[]}renderBooks()}
 function persist(){localStorage.setItem(DB,JSON.stringify(books))}
 function showHome(){$('home').classList.remove('hidden');$('bookView').classList.add('hidden');$('editorPanel').classList.add('hidden');currentBook=null;renderBooks()}
-function renderBooks(){let q=($('search').value||'').trim().toLowerCase();let list=books.filter(b=>(b.title+' '+(b.author||'')+' '+(b.category||'')).toLowerCase().includes(q));$('books').innerHTML=list.length?list.map(b=>`<div class="book"><div class="cover ${b.cover?'has-image':''}">${b.cover?`<img src="${b.cover}" alt="غلاف ${esc(b.title)}">`:'📖'}</div><h3>${esc(b.title)}</h3><div class="muted">${esc(b.author||'مؤلف غير محدد')} • ${countNodes(b.nodes)} عنوان</div><label class="cover-upload">🖼️ ${b.cover?'تغيير الغلاف':'إضافة غلاف'}<input type="file" accept="image/*" onchange="setBookCover(event,'${b.id}')"></label><div class="book-actions"><button class="small" onclick="openBook('${b.id}')">فتح الكتاب</button><button class="small secondary" onclick="removeBook('${b.id}')">حذف</button></div></div>`).join(''):`<div class="empty" style="grid-column:1/-1">${books.length?'لا توجد نتائج مطابقة.':'مكتبتك فارغة. ابدأ بإضافة أول كتاب.'}</div>`}
+function setShelf(s){activeShelf=s;document.querySelectorAll('[data-shelf]').forEach(x=>x.classList.toggle('active',x.dataset.shelf===s));renderBooks()}
+function renderBooks(){let q=($('search').value||'').trim().toLowerCase();let filtered=books.filter(b=>{let shelfMatch=activeShelf==='all'||(activeShelf==='draft'?(b.status||'draft')==='draft':(b.status||'draft')==='published'&&(b.category||'عام')===activeShelf);return shelfMatch&&(b.title+' '+(b.author||'')+' '+(b.category||'')).toLowerCase().includes(q)});let titles={all:'كل الكتب',draft:'كتب تحت الإنشاء','عام':'الكتب العامة','إسلامي':'الكتب الإسلامية','طبي':'الكتب الطبية','برمجة':'كتب البرمجة'};$('shelfHeading').textContent=titles[activeShelf]||'الكتب';$('books').innerHTML=filtered.length?filtered.map(b=>`<div class="book" style="border-top:4px solid ${b.color||'#176b55'}"><div class="cover ${b.cover?'has-image':''}" style="background:${b.color||'linear-gradient(135deg,#176b55,#3a9475)'}">${b.cover?`<img src="${b.cover}" alt="غلاف ${esc(b.title)}">`:'📖'}</div><h3>${esc(b.title)}</h3><div class="muted">${esc(b.author||'مؤلف غير محدد')} • ${countNodes(b.nodes)} عنوان</div><div class="book-meta-row"><span class="book-tag">${esc(b.category||'عام')}</span><span class="book-tag">${(b.status||'draft')==='draft'?'تحت الإنشاء':'مكتمل'}</span></div><label class="cover-upload">🖼️ ${b.cover?'تغيير الغلاف':'إضافة غلاف'}<input type="file" accept="image/*" onchange="setBookCover(event,'${b.id}')"></label><div class="book-actions"><button class="small" onclick="openBook('${b.id}')">فتح الكتاب</button><button class="small secondary" onclick="removeBook('${b.id}')">حذف</button></div></div>`).join(''):`<div class="empty" style="grid-column:1/-1">لا توجد كتب في هذا القسم حتى الآن.</div>`}
 function countNodes(nodes){return (nodes||[]).reduce((n,x)=>n+1+countNodes(x.children||[]),0)}
 function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function newBook(){let title=prompt('اسم الكتاب:');if(!title||!title.trim())return;let author=prompt('اسم المؤلف (اختياري):')||'';let b={id:uid(),title:title.trim(),author,nodes:[],created:Date.now()};books.unshift(b);persist();renderBooks();openBook(b.id)}
+function newBook(){let title=prompt('اسم الكتاب:');if(!title||!title.trim())return;let author=prompt('اسم المؤلف (اختياري):')||'';let category=prompt('اختر قسم الكتاب بكتابة الرقم:\n1- عام\n2- إسلامي\n3- طبي\n4- برمجة','عام')||'عام';let cats={'1':'عام','2':'إسلامي','3':'طبي','4':'برمجة'};category=cats[category.trim()]||(['عام','إسلامي','طبي','برمجة'].includes(category.trim())?category.trim():'عام');let b={id:uid(),title:title.trim(),author,nodes:[],category,status:'draft',color:'#176b55',created:Date.now()};books.unshift(b);persist();setShelf('draft');openBook(b.id)}
+function publishBook(){if(!currentBook)return;let category=prompt('انقل الكتاب إلى أي قسم؟\n1- عام\n2- إسلامي\n3- طبي\n4- برمجة',currentBook.category||'عام');if(category===null)return;let cats={'1':'عام','2':'إسلامي','3':'طبي','4':'برمجة'};category=cats[category.trim()]||(['عام','إسلامي','طبي','برمجة'].includes(category.trim())?category.trim():null);if(!category){alert('القسم غير صحيح.');return}currentBook.category=category;currentBook.status='published';persist();$('bookCategoryLabel').textContent=category;setShelf(category);alert('تم نقل الكتاب إلى قسم '+category+' في المكتبة.');}
+function setBookColor(color){if(!currentBook)return;currentBook.color=color;persist();$('openBookTitle').style.color=color;renderBooks()}
 function removeBook(id){let b=books.find(x=>x.id===id);if(b&&confirm('حذف كتاب «'+b.title+'» وكل محتوياته؟')){books=books.filter(x=>x.id!==id);persist();renderBooks()}}
-function openBook(id){currentBook=books.find(x=>x.id===id);if(!currentBook)return;currentNode=null;$('home').classList.add('hidden');$('bookView').classList.remove('hidden');$('editorPanel').classList.add('hidden');$('openBookTitle').textContent=currentBook.title;$('bookMeta').textContent=(currentBook.author||'')+' • '+countNodes(currentBook.nodes)+' عنوان';renderTree();$('reader').innerHTML=`<div class="empty"><h2>${esc(currentBook.title)}</h2>اختر عنوانًا من الفهرس لقراءة محتواه.</div>`}
+function openBook(id){currentBook=books.find(x=>x.id===id);if(!currentBook)return;if(!currentBook.category)currentBook.category='عام';if(!currentBook.status)currentBook.status='published';if(!currentBook.color)currentBook.color='#176b55';currentNode=null;$('home').classList.add('hidden');$('bookView').classList.remove('hidden');$('editorPanel').classList.add('hidden');$('openBookTitle').textContent=currentBook.title;$('openBookTitle').style.color=currentBook.color;$('bookColor').value=currentBook.color;$('bookCategoryLabel').textContent=currentBook.category;$('bookMeta').textContent=(currentBook.author||'')+' • '+countNodes(currentBook.nodes)+' عنوان';renderTree();$('reader').innerHTML=`<div class="empty"><h2>${esc(currentBook.title)}</h2>اختر عنوانًا من الفهرس لقراءة محتواه.</div>`}
 function editBookInfo(){let t=prompt('اسم الكتاب:',currentBook.title);if(t===null)return;let a=prompt('اسم المؤلف:',currentBook.author||'');currentBook.title=t.trim()||currentBook.title;currentBook.author=a||'';persist();$('openBookTitle').textContent=currentBook.title;renderBooks()}
 function nodeKind(depth){return ['باب','فصل','مبحث','مطلب'][depth]||'قسم'}
 function renderTree(){let out='';function walk(nodes,depth){nodes.forEach(n=>{let id=esc(n.id),kind=nodeKind(depth);out+=`<div class="tree-node depth-${depth}" data-node="${id}"><button class="node-title ${currentNode===n.id?'active':''}" onclick="readNode('${id}')"><span style="opacity:.65;font-size:12px">${kind} • </span>${esc(n.title)}</button><div class="node-tools">${depth<3?`<button class="plus" title="إضافة ${nodeKind(depth+1)}" onclick="addChild('${id}')">＋</button>`:''}<button class="edit" title="تحرير" onclick="editNode('${id}')">✎</button><button class="del" title="حذف" onclick="deleteSpecificNode('${id}')">×</button></div></div>`;walk(n.children||[],depth+1)})}walk(currentBook.nodes,0);$('tree').innerHTML=out||'<div class="empty">لم تضف أبوابًا بعد. ابدأ بزر «إضافة باب جديد».</div>'}
@@ -119,13 +153,20 @@ function editNode(id){let r=findNode(currentBook.nodes,id);if(!r)return;editId=i
 function cancelEdit(){$('editorPanel').classList.add('hidden');editId=null}
 function saveNode(){let r=findNode(currentBook.nodes,editId);if(!r)return;r.node.title=$('nodeTitle').value.trim()||'بدون عنوان';r.node.content=$('editor').innerHTML;persist();$('editorPanel').classList.add('hidden');renderTree();readNode(editId);$('bookMeta').textContent=(currentBook.author||'')+' • '+countNodes(currentBook.nodes)+' عنوان'}
 function deleteNode(){if(editId)deleteSpecificNode(editId);cancelEdit()}
-function cmd(c){$('editor').focus();document.execCommand(c,false,null)}
+function cmd(c,v=null){$('editor').focus();document.execCommand(c,false,v)}
+function applyColor(color){$('editor').focus();document.execCommand('foreColor',false,color)}
+function applyHighlight(color){$('editor').focus();document.execCommand('hiliteColor',false,color)}
+function setEditorSize(size){if(size){$('editor').focus();document.execCommand('fontSize',false,size)}}
+function setEditorFont(font){if(font){$('editor').focus();document.execCommand('fontName',false,font)}}
+function insertNote(){ $('editor').focus();document.execCommand('insertHTML',false,'<div class="book-note"><b>ملاحظة:</b> اكتب ملاحظتك هنا...</div><p><br></p>') }
+function insertDivider(){ $('editor').focus();document.execCommand('insertHTML',false,'<hr><p><br></p>') }
 function formatBlock(tag){if(tag){$('editor').focus();document.execCommand('formatBlock',false,tag)}}
 function insertLink(){let u=prompt('أدخل الرابط:');if(u){$('editor').focus();document.execCommand('createLink',false,u)}}
 function backup(){let blob=new Blob([JSON.stringify({app:'مكتبتي الخاصة',version:2,exported:new Date().toISOString(),books,preferences},null,2)],{type:'application/json'});download(blob,'my-library-backup-'+new Date().toISOString().slice(0,10)+'.json')}
 function restoreBackup(e){let f=e.target.files[0];if(!f)return;let rd=new FileReader();rd.onload=()=>{try{let data=JSON.parse(rd.result);if(!Array.isArray(data.books))throw Error();if(!confirm('استبدال المكتبة الحالية بالنسخة الاحتياطية؟'))return;books=data.books;if(data.preferences)preferences={...preferences,...data.preferences};persist();savePreferences();applyPreferences();showHome();alert('تمت استعادة المكتبة.')}catch(x){alert('ملف النسخة الاحتياطية غير صالح.')}};rd.readAsText(f);e.target.value=''}
 function download(blob,name){let a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
 function exportBook(){let b=currentBook;let html=`<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>${esc(b.title)}</title><style>body{font-family:Tahoma;max-width:850px;margin:40px auto;padding:20px;line-height:2}h1,h2,h3{color:#17483d}</style><h1>${esc(b.title)}</h1><p>${esc(b.author||'')}</p>`;function walk(ns){ns.forEach(n=>{html+=`<h2>${esc(n.title)}</h2>${n.content||''}`;walk(n.children||[])})}walk(b.nodes);html+='</html>';download(new Blob([html],{type:'text/html;charset=utf-8'}),safeName(b.title)+'.html')}
+function printBook(){if(!currentBook)return;let b=currentBook;let html=`<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>${esc(b.title)}</title><style>body{font-family:Tahoma,Arial;max-width:850px;margin:25px auto;padding:25px;line-height:2;color:#222}h1{color:${b.color||'#176b55'};text-align:center;border-bottom:2px solid;padding-bottom:15px}h2,h3{color:${b.color||'#176b55'};break-after:avoid}.chapter{break-inside:auto}img{max-width:100%}pre{direction:ltr;text-align:left;white-space:pre-wrap;background:#17231f;color:white;padding:12px;border-radius:8px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:7px}@page{size:A4;margin:2cm}</style><h1>${esc(b.title)}</h1><p style="text-align:center">${esc(b.author||'')}</p>`;function walk(ns){ns.forEach(n=>{html+=`<section class="chapter"><h2>${esc(n.title)}</h2>${n.content||''}</section>`;walk(n.children||[])})}walk(b.nodes);html+='</html>';let w=window.open('','_blank');if(!w){alert('اسمح بفتح النوافذ المنبثقة حتى تتمكن من الطباعة.');return}w.document.open();w.document.write(html);w.document.close();w.onload=()=>w.print()}
 function safeName(s){return (s||'book').replace(/[\\/:*?"<>|]/g,'_')}
 function codeText(el){return (el.innerText||el.textContent||'').replace(/\u00a0/g,' ').replace(/\r/g,'').trimEnd()}
 function looksLikeCode(el){
@@ -277,7 +318,7 @@ async function importWord(e,into=false){
        ? 'تم الاستيراد مع تقسيم المحتوى حسب عناوين Word.'
        : 'تم استيراد الملف كاملًا داخل قسم واحد دون تقسيم.');
    }else{
-     const b={id:uid(),title,author:'',nodes,created:Date.now()};
+     const b={id:uid(),title,author:'',nodes,category:'عام',status:'draft',color:'#176b55',created:Date.now()};
      books.unshift(b);persist();renderBooks();openBook(b.id);
      alert(choice.trim()==='1'
        ? 'تم إنشاء الكتاب وتقسيمه حسب عناوين Word.'
