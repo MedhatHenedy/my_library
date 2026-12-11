@@ -107,7 +107,7 @@ body[data-theme="night"] .search,body[data-theme="night"] .field input,body[data
 <section id="editorPanel" class="panel hidden">
  <h2 id="editorTitle">تحرير المحتوى</h2>
  <div class="field"><label>عنوان القسم</label><input id="nodeTitle" placeholder="مثال: الفصل الأول"></div>
- <div class="editbar">
+ <div class="editbar" onpointerdown="saveEditorSelection()" ontouchstart="saveEditorSelection()">
  <button class="small secondary" onclick="cmd('bold')"><b>عريض</b></button><button class="small secondary" onclick="cmd('italic')"><i>مائل</i></button><button class="small secondary" onclick="cmd('underline')"><u>تحته خط</u></button>
  <button class="small secondary" onclick="cmd('insertUnorderedList')">• قائمة</button><button class="small secondary" onclick="cmd('insertOrderedList')">١. قائمة مرقمة</button>
   <label class="small secondary" style="display:flex;align-items:center;gap:5px;border-radius:10px;padding:7px 10px">لون الخط <input type="color" value="#24332c" onchange="applyColor(this.value)"></label>
@@ -118,6 +118,7 @@ body[data-theme="night"] .search,body[data-theme="night"] .field input,body[data
  <select onchange="formatBlock(this.value);this.value=''" style="padding:7px;border-radius:8px;border:1px solid #ddd"><option value="">نوع العنوان</option><option value="H1">عنوان كبير</option><option value="H2">عنوان فرعي</option><option value="H3">عنوان أصغر</option><option value="P">نص عادي</option></select>
  <button class="small secondary" onclick="insertLink()">إضافة رابط</button>
  </div>
+ <div class="notice" style="margin:8px 0">💡 لتنسيق نص موجود: ظلّل الكلمة أو الجملة أولًا، ثم اختر اللون أو الحجم أو التأثير. سيُطبّق على الجزء المحدد فقط.</div>
  <div id="editor" class="editor" contenteditable="true" spellcheck="true"></div>
  <div class="row" style="margin-top:12px"><button onclick="saveNode()">حفظ</button><button class="secondary" onclick="cancelEdit()">إلغاء</button><button class="danger" id="deleteNodeBtn" onclick="deleteNode()">حذف القسم</button></div>
 </section>
@@ -153,15 +154,33 @@ function editNode(id){let r=findNode(currentBook.nodes,id);if(!r)return;editId=i
 function cancelEdit(){$('editorPanel').classList.add('hidden');editId=null}
 function saveNode(){let r=findNode(currentBook.nodes,editId);if(!r)return;r.node.title=$('nodeTitle').value.trim()||'بدون عنوان';r.node.content=$('editor').innerHTML;persist();$('editorPanel').classList.add('hidden');renderTree();readNode(editId);$('bookMeta').textContent=(currentBook.author||'')+' • '+countNodes(currentBook.nodes)+' عنوان'}
 function deleteNode(){if(editId)deleteSpecificNode(editId);cancelEdit()}
-function cmd(c,v=null){$('editor').focus();document.execCommand(c,false,v)}
-function applyColor(color){$('editor').focus();document.execCommand('foreColor',false,color)}
-function applyHighlight(color){$('editor').focus();document.execCommand('hiliteColor',false,color)}
-function setEditorSize(size){if(size){$('editor').focus();document.execCommand('fontSize',false,size)}}
-function setEditorFont(font){if(font){$('editor').focus();document.execCommand('fontName',false,font)}}
-function insertNote(){ $('editor').focus();document.execCommand('insertHTML',false,'<div class="book-note"><b>ملاحظة:</b> اكتب ملاحظتك هنا...</div><p><br></p>') }
-function insertDivider(){ $('editor').focus();document.execCommand('insertHTML',false,'<hr><p><br></p>') }
-function formatBlock(tag){if(tag){$('editor').focus();document.execCommand('formatBlock',false,tag)}}
-function insertLink(){let u=prompt('أدخل الرابط:');if(u){$('editor').focus();document.execCommand('createLink',false,u)}}
+// حفظ التحديد داخل المحرر حتى لا يضيع عند الضغط على أدوات التنسيق
+let savedEditorRange=null;
+function saveEditorSelection(){
+ const editor=$('editor'),sel=window.getSelection();
+ if(!editor||!sel||!sel.rangeCount)return;
+ const range=sel.getRangeAt(0);
+ if(editor.contains(range.commonAncestorContainer))savedEditorRange=range.cloneRange();
+}
+document.addEventListener('selectionchange',saveEditorSelection);
+function restoreEditorSelection(){
+ const editor=$('editor');if(!editor)return false;editor.focus();
+ const sel=window.getSelection();
+ if(savedEditorRange){
+  try{if(editor.contains(savedEditorRange.commonAncestorContainer)){sel.removeAllRanges();sel.addRange(savedEditorRange);return true}}catch(e){}
+ }
+ return !!(sel&&sel.rangeCount);
+}
+function applyEditorCommand(command,value=null){restoreEditorSelection();document.execCommand(command,false,value);saveEditorSelection()}
+function cmd(c,v=null){applyEditorCommand(c,v)}
+function applyColor(color){applyEditorCommand('foreColor',color)}
+function applyHighlight(color){applyEditorCommand('hiliteColor',color)}
+function setEditorSize(size){if(size)applyEditorCommand('fontSize',size)}
+function setEditorFont(font){if(font)applyEditorCommand('fontName',font)}
+function insertNote(){applyEditorCommand('insertHTML','<div class="book-note"><b>ملاحظة:</b> اكتب ملاحظتك هنا...</div><p><br></p>')}
+function insertDivider(){applyEditorCommand('insertHTML','<hr><p><br></p>')}
+function formatBlock(tag){if(tag)applyEditorCommand('formatBlock',tag)}
+function insertLink(){saveEditorSelection();let u=prompt('أدخل الرابط:');if(u)applyEditorCommand('createLink',u)}
 function backup(){let blob=new Blob([JSON.stringify({app:'مكتبتي الخاصة',version:2,exported:new Date().toISOString(),books,preferences},null,2)],{type:'application/json'});download(blob,'my-library-backup-'+new Date().toISOString().slice(0,10)+'.json')}
 function restoreBackup(e){let f=e.target.files[0];if(!f)return;let rd=new FileReader();rd.onload=()=>{try{let data=JSON.parse(rd.result);if(!Array.isArray(data.books))throw Error();if(!confirm('استبدال المكتبة الحالية بالنسخة الاحتياطية؟'))return;books=data.books;if(data.preferences)preferences={...preferences,...data.preferences};persist();savePreferences();applyPreferences();showHome();alert('تمت استعادة المكتبة.')}catch(x){alert('ملف النسخة الاحتياطية غير صالح.')}};rd.readAsText(f);e.target.value=''}
 function download(blob,name){let a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
