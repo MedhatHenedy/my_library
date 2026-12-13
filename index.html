@@ -155,9 +155,37 @@ function moveNode(id,direction){
  persist();renderTree();
  if(currentNode){let active=findNode(currentBook.nodes,currentNode);if(active)readNode(currentNode)}
 }
-function nodesAtDepth(depth){let found=[];function walk(nodes,d){for(const n of nodes||[]){if(d===depth)found.push(n);else if(d<depth)walk(n.children||[],d+1)}}walk(currentBook?.nodes||[],0);return found}
-function nextNodeAtSameLevel(id){const depth=depthOfNode(id),items=nodesAtDepth(depth),index=items.findIndex(n=>n.id===id);return index>=0?items[index+1]||null:null}
-function readNode(id){let r=findNode(currentBook.nodes,id);if(!r)return;currentNode=id;renderTree();const depth=depthOfNode(id),kind=nodeKind(depth),next=nextNodeAtSameLevel(id);const nextLabel=depth===2?'المبحث التالي':kind+' التالي';const nextButton=next?`<button onclick="readNode('${next.id}')">${nextLabel}: ${esc(next.title)} ←</button>`:`<button disabled>لا يوجد ${depth===2?'مبحث آخر':'عنوان آخر من نفس المستوى'} في هذا الكتاب</button>`;$('reader').innerHTML=`<div class="row" style="justify-content:space-between"><span class="muted">${kind} من الكتاب</span><button class="small secondary" onclick="editNode('${id}')">تحرير هذا القسم</button></div><h1>${esc(r.node.title)}</h1><div class="reader-content">${r.node.content||'<p class="muted">لا يوجد محتوى بعد. اضغط تحرير لإضافة النص.</p>'}</div><div class="reader-next">${nextButton}</div>`;$('reader').scrollIntoView({behavior:'smooth',block:'start'})}
+// ترتيب القراءة: باب ثم فصوله ومباحثه ومطالبه، ثم ننتقل تلقائيًا إلى العنصر التالي في الفهرس.
+function nodesInReadingOrder(){
+ const result=[];
+ function walk(nodes){
+  for(const node of nodes||[]){
+   result.push(node);
+   walk(node.children||[]);
+  }
+ }
+ walk(currentBook?.nodes||[]);
+ return result;
+}
+function nextNodeInReadingOrder(id){
+ const items=nodesInReadingOrder();
+ const index=items.findIndex(node=>node.id===id);
+ return index>=0?items[index+1]||null:null;
+}
+function readNode(id){
+ let r=findNode(currentBook.nodes,id);
+ if(!r)return;
+ currentNode=id;
+ renderTree();
+ const depth=depthOfNode(id),kind=nodeKind(depth);
+ const next=nextNodeInReadingOrder(id);
+ const nextKind=next?nodeKind(depthOfNode(next.id)):'';
+ const nextButton=next
+  ? `<button onclick="readNode('${next.id}')">التالي — ${nextKind}: ${esc(next.title)} ←</button>`
+  : `<button disabled>انتهى الكتاب — لا توجد عناوين أخرى.</button>`;
+ $('reader').innerHTML=`<div class="row" style="justify-content:space-between"><span class="muted">${kind} من الكتاب</span><button class="small secondary" onclick="editNode('${id}')">تحرير هذا القسم</button></div><h1>${esc(r.node.title)}</h1><div class="reader-content">${r.node.content||'<p class="muted">لا يوجد محتوى بعد. اضغط تحرير لإضافة النص.</p>'}</div><div class="reader-next">${nextButton}</div>`;
+ $('reader').scrollIntoView({behavior:'smooth',block:'start'});
+}
 function addRootNode(){if(!currentBook)return;createNode(currentBook.nodes,0)}
 function addChild(parentId){let found=findNode(currentBook.nodes,parentId);if(!found)return;let depth=0;let locate=(nodes,d)=>{for(const n of nodes){if(n.id===parentId){depth=d;return true}if(locate(n.children||[],d+1))return true}return false};locate(currentBook.nodes,0);if(depth>=3)return;found.node.children=found.node.children||[];createNode(found.node.children,depth+1)}
 function createNode(target,depth){const title=prompt('اكتب عنوان '+nodeKind(depth)+':');if(!title||!title.trim())return;const node={id:uid(),title:title.trim(),content:'',children:[]};target.push(node);persist();currentNode=node.id;renderTree();editNode(node.id);$('bookMeta').textContent=(currentBook.author||'')+' • '+countNodes(currentBook.nodes)+' عنوان'}
