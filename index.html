@@ -84,11 +84,25 @@ body[data-theme="night"] .search,body[data-theme="night"] .field input,body[data
 @media(max-width:600px){.journal-grid{grid-template-columns:1fr}.journal-field.full{grid-column:auto}}
 @media print{.journal-toolbar,.journal-entry .row{display:none!important}}
 
+/* الصور داخل صفحات الكتب */
+.editor img,.reader-content img{max-width:100%!important;height:auto!important;vertical-align:middle;object-fit:contain}
+.editor img.book-inline-image,.reader-content img.book-inline-image{display:block;margin:12px auto}
+.editor img{cursor:pointer}
+.editor img[data-editor-selected]{outline:3px solid var(--green);outline-offset:3px;border-radius:3px}
+.image-tools{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin:8px 0 12px;padding:10px;background:var(--pale);border:1px solid var(--line);border-radius:12px}
+.image-tools .muted{color:var(--ink)}
+#imageStatus{margin:6px 0;min-height:1em}
+#storageStatus{max-width:970px;margin:10px auto;padding:12px 16px}
+@media print{.reader-content img{break-inside:avoid;page-break-inside:avoid}.image-tools,#storageStatus,#imageStatus{display:none!important}}
+.reader-edit-bottom{display:flex;justify-content:center;margin-top:18px}
+.reader-edit-bottom button{min-width:190px}
+@media print{.reader-edit-bottom{display:none!important}}
 </style>
 </head>
 <body>
-<header class="top"><div><div class="brand">📚 مكتبتي الخاصة</div><div class="sub">كتبك، أبوابك، وفصولك… بتنظيمك أنت</div></div><div class="row"><button class="secondary" onclick="showHome()">الرئيسية</button><button class="secondary" onclick="backup()">نسخة احتياطية</button><button class="secondary" onclick="document.getElementById('restoreFile').click()">استعادة نسخة</button><input id="restoreFile" type="file" accept=".json,application/json" class="hidden" onchange="restoreBackup(event)"></div></header>
-<main class="wrap">
+<header class="top" inert><div><div class="brand">📚 مكتبتي الخاصة</div><div class="sub">كتبك، أبوابك، وفصولك… بتنظيمك أنت</div></div><div class="row"><button class="secondary" onclick="showHome()">الرئيسية</button><button class="secondary" onclick="backup()">نسخة احتياطية</button><button class="secondary" onclick="document.getElementById('restoreFile').click()">استعادة نسخة</button><input id="restoreFile" type="file" accept=".json,application/json" class="hidden" onchange="restoreBackup(event)"></div></header>
+<div id="storageStatus" class="notice" role="status" aria-live="polite">جاري تحميل مكتبتك المحفوظة…</div>
+<main class="wrap" inert>
 <section id="home">
  <div class="toolbar"><button class="secondary" onclick="showJournal()">📖 أجندة القرآن والتفسير</button><input id="search" class="search" placeholder="ابحث عن كتاب..." oninput="renderBooks()"><button onclick="newBook()">＋ إضافة كتاب</button><button class="secondary" onclick="toggleSettings()">🎨 المظهر</button><button class="secondary" onclick="document.getElementById('importDoc').click()">استيراد Word</button><input id="importDoc" type="file" accept=".docx" class="hidden" onchange="importWord(event)"><button class="secondary" onclick="document.getElementById('importPdfHtml').click()">استيراد PDF / HTML</button><input id="importPdfHtml" type="file" accept=".pdf,.html,.htm,application/pdf,text/html" class="hidden" onchange="importPdfHtml(event)"></div>
  <div class="notice">يتم حفظ الكتب تلقائيًا على هذا الجهاز. استخدم «نسخة احتياطية» بانتظام لنقل مكتبتك أو استعادتها على جهاز آخر.</div>
@@ -111,6 +125,7 @@ body[data-theme="night"] .search,body[data-theme="night"] .field input,body[data
    <button class="shelf-btn" data-shelf="إسلامي" onclick="setShelf('إسلامي')">☪️ إسلامية</button>
    <button class="shelf-btn" data-shelf="طبي" onclick="setShelf('طبي')">🩺 طبية</button>
    <button class="shelf-btn" data-shelf="برمجة" onclick="setShelf('برمجة')">💻 برمجة</button>
+   <button class="shelf-btn" data-shelf="الذكاء الاصطناعي" onclick="setShelf('الذكاء الاصطناعي')">🤖 الذكاء الاصطناعي</button>
   </div>
   <div id="shelfHeading" class="muted">كل الكتب</div>
   <div id="books" class="grid" style="margin-top:12px"></div>
@@ -140,12 +155,12 @@ body[data-theme="night"] .search,body[data-theme="night"] .field input,body[data
    <div class="journal-field"><label for="jSurah">السورة</label><input id="jSurah" placeholder="مثال: سورة البقرة"></div>
    <div class="journal-field"><label for="jAyat">الآيات</label><input id="jAyat" placeholder="من الآية ... إلى الآية ..."></div>
    <div class="journal-field"><label>الصلاة التي قرأت فيها</label><div class="journal-prayers"><label><input type="checkbox" name="jPrayer" value="الفجر"> الفجر</label><label><input type="checkbox" name="jPrayer" value="المغرب"> المغرب</label><label><input type="checkbox" name="jPrayer" value="العشاء"> العشاء</label><label><input type="checkbox" name="jPrayer" value="أخرى"> أخرى</label></div></div>
-   <div class="journal-field full"><label for="jSummary">المعنى الإجمالي للآيات</label><textarea id="jSummary" placeholder="اكتب خلاصة المعنى بعد قراءة التفسير..."></textarea></div>
-   <div class="journal-field full"><label for="jTafsir">فوائد تفسيرية وأقوال المفسرين</label><textarea id="jTafsir" placeholder="دوّن أهم ما استفدته من كتب التفسير، مع ذكر المرجع عند الحاجة..."></textarea></div>
-   <div class="journal-field full"><label for="jBenefits">فوائد علمية وإيمانية</label><textarea id="jBenefits" placeholder="الأحكام، والهدايات، والفوائد العقدية والتربوية..."></textarea></div>
-   <div class="journal-field full"><label for="jReflection">وقفة تدبرية</label><textarea id="jReflection" placeholder="ما الآية التي استوقفتك؟ وما المعنى الذي تأملت فيه؟"></textarea></div>
-   <div class="journal-field full"><label for="jAction">التطبيق العملي</label><textarea id="jAction" placeholder="ما العمل الذي تريد تطبيقه بعد قراءة هذه الآيات؟"></textarea></div>
-   <div class="journal-field full"><label for="jSources">المراجع</label><input id="jSources" placeholder="مثال: تفسير ابن كثير، تفسير السعدي..."></div>
+   <div class="journal-field full"><label for="jWords">شرح الكلمات والمعاني</label><textarea id="jWords" placeholder="اكتب معاني المفردات وشرح الكلمات التي تحتاج إلى بيان..."></textarea></div>
+   <div class="journal-field full"><label for="jEasyTafsir">التفسير الميسر</label><textarea id="jEasyTafsir" placeholder="دوّن التفسير بأسلوب واضح ومختصر..."></textarea></div>
+   <div class="journal-field full"><label for="jHadith">أحاديث وأسباب نزول</label><textarea id="jHadith" placeholder="دوّن الأحاديث وأسباب النزول المتعلقة بالآيات مع ذكر مصادرها..."></textarea></div>
+   <div class="journal-field full"><label for="jExpandedTafsir">وقفات مع تفاسير موسعة</label><textarea id="jExpandedTafsir" placeholder="دوّن الوقفات والنقول والفوائد من كتب التفسير الموسعة..."></textarea></div>
+   <div class="journal-field full"><label for="jGuidance">هدايات الآيات</label><textarea id="jGuidance" placeholder="اكتب الهدايات والفوائد والتدبر والتطبيق العملي..."></textarea></div>
+   <div class="journal-field full"><label for="jSources">المراجع (اختياري)</label><input id="jSources" placeholder="مثال: تفسير ابن كثير، تفسير السعدي..."></div>
   </div>
   <div class="journal-toolbar"><button onclick="saveJournalEntry()">💾 حفظ الصفحة</button><button class="secondary" onclick="cancelJournalEdit()">إلغاء</button><button class="danger" id="deleteJournalBtn" onclick="deleteJournalEntry()">حذف الصفحة</button></div>
  </div>
@@ -183,40 +198,170 @@ body[data-theme="night"] .search,body[data-theme="night"] .field input,body[data
   <button class="small secondary" onclick="insertNote()">▣ مربع ملاحظة</button><button class="small secondary" onmousedown="event.preventDefault()" onclick="cmd('formatBlock','BLOCKQUOTE')">❝ اقتباس</button><button class="small secondary" onclick="insertDivider()">— فاصل</button>
  <select onchange="formatBlock(this.value);this.value=''" style="padding:7px;border-radius:8px;border:1px solid #ddd"><option value="">نوع العنوان</option><option value="H1">عنوان كبير</option><option value="H2">عنوان فرعي</option><option value="H3">عنوان أصغر</option><option value="P">نص عادي</option></select>
  <button class="small secondary" onclick="insertLink()">إضافة رابط</button>
+ <button id="insertImageBtn" class="small" type="button" onmousedown="event.preventDefault()" onclick="pickEditorImages()">🖼️ إدراج صورة</button>
+ <input id="editorImageFile" type="file" accept="image/*" multiple class="hidden" onchange="handleEditorImageFiles(event)">
  </div>
  <div class="notice" style="margin:8px 0">💡 لتنسيق نص موجود: ظلّل الكلمة أو الجملة أولًا، ثم اختر اللون أو الحجم أو التأثير. سيُطبّق على الجزء المحدد فقط.</div>
+ <div class="hint" style="text-align:right">ضع المؤشر في مكان الصورة واضغط «إدراج صورة»، أو الصق صورة من الحافظة. اضغط على أي صورة في المحرر لتغيير حجمها أو حذفها.</div>
+ <div id="imageTools" class="image-tools hidden" onpointerdown="saveEditorSelection()">
+  <span class="muted">حجم الصورة:</span>
+  <button class="small secondary" type="button" onmousedown="event.preventDefault()" onclick="resizeSelectedImage(35)">صغير</button>
+  <button class="small secondary" type="button" onmousedown="event.preventDefault()" onclick="resizeSelectedImage(65)">متوسط</button>
+  <button class="small secondary" type="button" onmousedown="event.preventDefault()" onclick="resizeSelectedImage(100)">كبير</button>
+  <button class="small secondary" type="button" onmousedown="event.preventDefault()" onclick="resizeSelectedImage(null)">أصلي</button>
+  <button class="small danger" type="button" onmousedown="event.preventDefault()" onclick="removeSelectedImage()">حذف الصورة</button>
+ </div>
+ <div id="imageStatus" class="muted" role="status" aria-live="polite"></div>
  <div id="editor" class="editor" contenteditable="true" spellcheck="true"></div>
- <div class="row" style="margin-top:12px"><button onclick="saveNode()">حفظ</button><button class="secondary" onclick="cancelEdit()">إلغاء</button><button class="danger" id="deleteNodeBtn" onclick="deleteNode()">حذف القسم</button></div>
+ <div class="row" style="margin-top:12px"><button id="saveNodeBtn" onclick="saveNode()">حفظ</button><button class="secondary" onclick="cancelEdit()">إلغاء</button><button class="danger" id="deleteNodeBtn" onclick="deleteNode()">حذف القسم</button></div>
 </section>
-<div class="footer">مكتبتي الخاصة • الإصدار الأول • الحفظ محلي على جهازك</div>
+<div class="footer">مكتبتي الخاصة • دعم الصور داخل الكتب • الحفظ محلي على جهازك</div>
 </main>
 <script>
 const DB='my_personal_library_v1';const JOURNAL_DB='my_quran_tafsir_journal_v1';let books=[],journalEntries=[],currentJournalId=null,currentJournalReadIndex=0,currentBook=null,currentNode=null,editId=null,activeShelf='all';
 const $=id=>document.getElementById(id);
 function uid(){return 'n'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
-function load(){try{books=JSON.parse(localStorage.getItem(DB)||'[]');books.forEach(b=>{b.category=b.category||'عام';b.status=b.status||'published';b.color=b.color||'#176b55'})}catch(e){books=[]}renderBooks()}
-function persist(){localStorage.setItem(DB,JSON.stringify(books))}
-function showHome(){$('home').classList.remove('hidden');$('journalView').classList.add('hidden');$('bookView').classList.add('hidden');$('editorPanel').classList.add('hidden');currentBook=null;renderBooks()}
+// قاعدة بيانات محلية تستوعب الكتب المصورة، مع ترحيل كتب الإصدار السابق دون حذف نسختها القديمة.
+const BOOKS_IDB=DB+'_storage_v2', MIGRATION_KEY=DB+'_idb_ready';
+let booksDatabase=null, storageBusy=false, storageFallback=false, storageFailed=false;
+function storageNotice(message='',error=false){
+ const el=$('storageStatus');el.textContent=message;el.classList.toggle('hidden',!message);
+ el.style.color=error?'#a83d35':'';
+}
+function setStorageBusy(busy){
+ storageBusy=busy;document.querySelector('header').inert=busy;document.querySelector('main').inert=busy;
+}
+function openBooksDatabase(){
+ return new Promise((resolve,reject)=>{
+  if(!window.indexedDB){reject(new Error('IndexedDB unavailable'));return}
+  let settled=false;
+  const rq=indexedDB.open(BOOKS_IDB,1);
+  const timer=setTimeout(()=>{settled=true;reject(new Error('IndexedDB timeout'))},6000);
+  rq.onupgradeneeded=()=>{if(!rq.result.objectStoreNames.contains('library'))rq.result.createObjectStore('library')};
+  rq.onsuccess=()=>{clearTimeout(timer);if(settled){rq.result.close();return}settled=true;resolve(rq.result)};
+  rq.onerror=()=>{clearTimeout(timer);settled=true;reject(rq.error)};
+  rq.onblocked=()=>{clearTimeout(timer);settled=true;reject(new Error('IndexedDB blocked'))};
+ });
+}
+function readStoredBooks(db){
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction('library','readonly'),rq=tx.objectStore('library').get('books');
+  tx.oncomplete=()=>resolve(rq.result);tx.onerror=tx.onabort=()=>reject(tx.error||new Error('Read failed'));
+ });
+}
+function writeStoredBooks(db,value){
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction('library','readwrite');
+  tx.objectStore('library').put(value,'books');
+  tx.oncomplete=()=>resolve();tx.onerror=tx.onabort=()=>reject(tx.error||new Error('Write failed'));
+ });
+}
+function legacyBooks(){
+ const data=JSON.parse(localStorage.getItem(DB)||'[]');
+ if(!Array.isArray(data))throw new Error('Invalid old library');
+ return data;
+}
+function markMigrated(){try{localStorage.setItem(MIGRATION_KEY,'1')}catch(e){}}
+async function load(){
+ setStorageBusy(true);
+ let previouslyMigrated=false;
+ try{previouslyMigrated=localStorage.getItem(MIGRATION_KEY)==='1'}catch(e){}
+ try{
+  booksDatabase=await openBooksDatabase();
+  const stored=await readStoredBooks(booksDatabase);
+  if(stored===undefined){
+   if(previouslyMigrated)throw new Error('Migrated database missing');
+   books=legacyBooks();
+   await writeStoredBooks(booksDatabase,books);
+  }else{
+   if(!Array.isArray(stored))throw new Error('Invalid library data');
+   books=stored;
+  }
+  markMigrated();
+ }catch(err){
+  console.error(err);
+  if(booksDatabase){booksDatabase.close();booksDatabase=null}
+  if(previouslyMigrated){
+   storageNotice('تعذر فتح تخزين المكتبة. أعد تحميل البرنامج في المتصفح نفسه؛ لم يتم استبدال بياناتك القديمة.',true);
+   return;
+  }
+  try{books=legacyBooks();storageFallback=true}
+  catch(e){storageNotice('تعذر قراءة الكتب المحفوظة. أعد تشغيل البرنامج دون حذف بيانات المتصفح.',true);return}
+ }
+ books.forEach(b=>{b.category=b.category||'عام';b.status=b.status||'published';b.color=b.color||'#176b55';b.nodes=b.nodes||[]});
+ storageNotice(storageFallback?'التخزين الموسّع غير متاح في هذا المتصفح؛ عدد الصور الممكن حفظها محدود. احفظ نسخًا احتياطية بانتظام.':'',storageFallback);
+ renderBooks();setStorageBusy(false);
+}
+async function persist(){
+ setStorageBusy(true);
+ storageNotice('جاري حفظ المكتبة…');
+ try{
+  if(booksDatabase)await writeStoredBooks(booksDatabase,books);
+  else localStorage.setItem(DB,JSON.stringify(books));
+  storageFailed=false;
+  storageNotice(storageFallback?'تم الحفظ بالتخزين المحدود. احفظ نسخة احتياطية بانتظام.':'',storageFallback);
+  return true;
+ }catch(err){
+  console.error(err);storageFailed=true;
+  storageNotice('لم يتم حفظ آخر التغييرات. قد تكون مساحة التخزين ممتلئة. لا تغلق البرنامج؛ احفظ نسخة احتياطية أو قلّل حجم الصور وحاول الحفظ مجددًا.',true);
+  alert('تعذر حفظ آخر التغييرات. لا تغلق البرنامج قبل إعادة المحاولة أو أخذ نسخة احتياطية.');
+  return false;
+ }finally{setStorageBusy(false)}
+}
+window.addEventListener('beforeunload',e=>{if(storageBusy||storageFailed){e.preventDefault();e.returnValue=''}});
+function showHome(){resetImageEditor();editId=null;$('home').classList.remove('hidden');$('journalView').classList.add('hidden');$('bookView').classList.add('hidden');$('editorPanel').classList.add('hidden');currentBook=null;renderBooks()}
 function setShelf(s){activeShelf=s;document.querySelectorAll('[data-shelf]').forEach(x=>x.classList.toggle('active',x.dataset.shelf===s));renderBooks()}
-function renderBooks(){let q=($('search').value||'').trim().toLowerCase();let filtered=books.filter(b=>{let shelfMatch=activeShelf==='all'||(activeShelf==='draft'?(b.status||'draft')==='draft':(b.status||'draft')==='published'&&(b.category||'عام')===activeShelf);return shelfMatch&&(b.title+' '+(b.author||'')+' '+(b.category||'')).toLowerCase().includes(q)});let titles={all:'كل الكتب',draft:'كتب تحت الإنشاء','عام':'الكتب العامة','إسلامي':'الكتب الإسلامية','طبي':'الكتب الطبية','برمجة':'كتب البرمجة'};$('shelfHeading').textContent=titles[activeShelf]||'الكتب';$('books').innerHTML=filtered.length?filtered.map(b=>`<div class="book" style="border-top:4px solid ${b.color||'#176b55'}"><div class="cover ${b.cover?'has-image':''}" style="background:${b.color||'linear-gradient(135deg,#176b55,#3a9475)'}">${b.cover?`<img src="${b.cover}" alt="غلاف ${esc(b.title)}">`:'📖'}</div><h3>${esc(b.title)}</h3><div class="muted">${esc(b.author||'مؤلف غير محدد')} • ${countNodes(b.nodes)} عنوان</div><div class="book-meta-row"><span class="book-tag">${esc(b.category||'عام')}</span><span class="book-tag">${(b.status||'draft')==='draft'?'تحت الإنشاء':'مكتمل'}</span></div><label class="cover-upload">🖼️ ${b.cover?'تغيير الغلاف':'إضافة غلاف'}<input type="file" accept="image/*" onchange="setBookCover(event,'${b.id}')"></label><div class="book-actions"><button class="small" onclick="openBook('${b.id}')">فتح الكتاب</button><button class="small secondary" onclick="removeBook('${b.id}')">حذف</button></div></div>`).join(''):`<div class="empty" style="grid-column:1/-1">لا توجد كتب في هذا القسم حتى الآن.</div>`}
+function renderBooks(){let q=($('search').value||'').trim().toLowerCase();let filtered=books.filter(b=>{let shelfMatch=activeShelf==='all'||(activeShelf==='draft'?(b.status||'draft')==='draft':(b.status||'draft')==='published'&&(b.category||'عام')===activeShelf);return shelfMatch&&(b.title+' '+(b.author||'')+' '+(b.category||'')).toLowerCase().includes(q)});let titles={all:'كل الكتب',draft:'كتب تحت الإنشاء','عام':'الكتب العامة','إسلامي':'الكتب الإسلامية','طبي':'الكتب الطبية','برمجة':'كتب البرمجة','الذكاء الاصطناعي':'كتب الذكاء الاصطناعي'};$('shelfHeading').textContent=titles[activeShelf]||'الكتب';$('books').innerHTML=filtered.length?filtered.map(b=>`<div class="book" style="border-top:4px solid ${b.color||'#176b55'}"><div class="cover ${b.cover?'has-image':''}" style="background:${b.color||'linear-gradient(135deg,#176b55,#3a9475)'}">${b.cover?`<img src="${b.cover}" alt="غلاف ${esc(b.title)}">`:'📖'}</div><h3>${esc(b.title)}</h3><div class="muted">${esc(b.author||'مؤلف غير محدد')} • ${countNodes(b.nodes)} عنوان</div><div class="book-meta-row"><span class="book-tag">${esc(b.category||'عام')}</span><span class="book-tag">${(b.status||'draft')==='draft'?'تحت الإنشاء':'مكتمل'}</span></div><label class="cover-upload">🖼️ ${b.cover?'تغيير الغلاف':'إضافة غلاف'}<input type="file" accept="image/*" onchange="setBookCover(event,'${b.id}')"></label><div class="book-actions"><button class="small" onclick="openBook('${b.id}')">فتح الكتاب</button><button class="small secondary" onclick="removeBook('${b.id}')">حذف</button></div></div>`).join(''):`<div class="empty" style="grid-column:1/-1">لا توجد كتب في هذا القسم حتى الآن.</div>`}
 function countNodes(nodes){return (nodes||[]).reduce((n,x)=>n+1+countNodes(x.children||[]),0)}
 function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function newBook(){let title=prompt('اسم الكتاب:');if(!title||!title.trim())return;let author=prompt('اسم المؤلف (اختياري):')||'';let category=prompt('اختر قسم الكتاب بكتابة الرقم:\n1- عام\n2- إسلامي\n3- طبي\n4- برمجة','عام')||'عام';let cats={'1':'عام','2':'إسلامي','3':'طبي','4':'برمجة'};category=cats[category.trim()]||(['عام','إسلامي','طبي','برمجة'].includes(category.trim())?category.trim():'عام');let b={id:uid(),title:title.trim(),author,nodes:[],category,status:'draft',color:'#176b55',created:Date.now()};books.unshift(b);persist();setShelf('draft');openBook(b.id)}
-function publishBook(){if(!currentBook)return;let category=prompt('انقل الكتاب إلى أي قسم؟\n1- عام\n2- إسلامي\n3- طبي\n4- برمجة',currentBook.category||'عام');if(category===null)return;let cats={'1':'عام','2':'إسلامي','3':'طبي','4':'برمجة'};category=cats[category.trim()]||(['عام','إسلامي','طبي','برمجة'].includes(category.trim())?category.trim():null);if(!category){alert('القسم غير صحيح.');return}currentBook.category=category;currentBook.status='published';persist();$('bookCategoryLabel').textContent=category;setShelf(category);alert('تم نقل الكتاب إلى قسم '+category+' في المكتبة.');}
-function setBookColor(color){if(!currentBook)return;currentBook.color=color;persist();$('openBookTitle').style.color=color;renderBooks()}
-function removeBook(id){let b=books.find(x=>x.id===id);if(b&&confirm('حذف كتاب «'+b.title+'» وكل محتوياته؟')){books=books.filter(x=>x.id!==id);persist();renderBooks()}}
-function openBook(id){currentBook=books.find(x=>x.id===id);if(!currentBook)return;if(!currentBook.category)currentBook.category='عام';if(!currentBook.status)currentBook.status='published';if(!currentBook.color)currentBook.color='#176b55';currentNode=null;$('home').classList.add('hidden');$('bookView').classList.remove('hidden');$('editorPanel').classList.add('hidden');$('openBookTitle').textContent=currentBook.title;$('openBookTitle').style.color=currentBook.color;$('bookColor').value=currentBook.color;$('bookCategoryLabel').textContent=currentBook.category;$('bookMeta').textContent=(currentBook.author||'')+' • '+countNodes(currentBook.nodes)+' عنوان';renderTree();$('reader').innerHTML=`<div class="empty"><h2>${esc(currentBook.title)}</h2>اختر عنوانًا من الفهرس لقراءة محتواه.</div>`}
-function editBookInfo(){let t=prompt('اسم الكتاب:',currentBook.title);if(t===null)return;let a=prompt('اسم المؤلف:',currentBook.author||'');currentBook.title=t.trim()||currentBook.title;currentBook.author=a||'';persist();$('openBookTitle').textContent=currentBook.title;renderBooks()}
+const BOOK_CATEGORIES=['عام','إسلامي','طبي','برمجة','الذكاء الاصطناعي'];
+function defaultBookCategory(){return BOOK_CATEGORIES.includes(activeShelf)?activeShelf:'عام'}
+function chooseBookCategory(message,initial='عام'){
+ const options=BOOK_CATEGORIES.map((name,i)=>(i+1)+'- '+name).join('\n');
+ const response=prompt(message+'\n'+options,initial);
+ if(response===null)return null;
+ const key=response.trim(),index=Number(key)-1;
+ if(/^[1-5]$/.test(key))return BOOK_CATEGORIES[index];
+ const aliases={'ذكاء اصطناعي':'الذكاء الاصطناعي','الذكاء الإصطناعي':'الذكاء الاصطناعي','AI':'الذكاء الاصطناعي'};
+ if(BOOK_CATEGORIES.includes(key))return key;
+ if(Object.prototype.hasOwnProperty.call(aliases,key))return aliases[key];
+ alert('القسم غير صحيح. اختر رقمًا من 1 إلى 5 أو اكتب اسم القسم.');return null;
+}
+async function newBook(){
+ let title=prompt('اسم الكتاب:');if(!title||!title.trim())return;
+ let author=prompt('اسم المؤلف (اختياري):')||'';
+ let category=chooseBookCategory('اختر قسم الكتاب بكتابة الرقم:',defaultBookCategory());if(!category)return;
+ let b={id:uid(),title:title.trim(),author,nodes:[],category,status:'draft',color:'#176b55',created:Date.now()};
+ books.unshift(b);if(!await persist())return;setShelf('draft');openBook(b.id);
+}
+async function publishBook(){
+ if(!currentBook)return;let category=chooseBookCategory('انقل الكتاب إلى أي قسم؟',currentBook.category||'عام');if(!category)return;
+ currentBook.category=category;currentBook.status='published';if(!await persist())return;
+ $('bookCategoryLabel').textContent=category;setShelf(category);alert('تم نقل الكتاب إلى قسم '+category+' في المكتبة.');
+}
+async function setBookColor(color){if(!currentBook)return;currentBook.color=color;if(!await persist())return;$('openBookTitle').style.color=color;renderBooks()}
+async function removeBook(id){let b=books.find(x=>x.id===id);if(b&&confirm('حذف كتاب «'+b.title+'» وكل محتوياته؟')){books=books.filter(x=>x.id!==id);if(!await persist())return;renderBooks()}}
+function openBook(id){resetImageEditor();editId=null;currentBook=books.find(x=>x.id===id);if(!currentBook)return;if(!currentBook.category)currentBook.category='عام';if(!currentBook.status)currentBook.status='published';if(!currentBook.color)currentBook.color='#176b55';currentNode=null;$('home').classList.add('hidden');$('bookView').classList.remove('hidden');$('editorPanel').classList.add('hidden');$('openBookTitle').textContent=currentBook.title;$('openBookTitle').style.color=currentBook.color;$('bookColor').value=currentBook.color;$('bookCategoryLabel').textContent=currentBook.category;$('bookMeta').textContent=(currentBook.author||'')+' • '+countNodes(currentBook.nodes)+' عنوان';renderTree();$('reader').innerHTML=`<div class="empty"><h2>${esc(currentBook.title)}</h2>اختر عنوانًا من الفهرس لقراءة محتواه.</div>`}
+async function editBookInfo(){
+ if(!currentBook)return;
+ let t=prompt('اسم الكتاب:',currentBook.title);if(t===null)return;
+ let a=prompt('اسم المؤلف:',currentBook.author||'');if(a===null)return;
+ let category=chooseBookCategory('اختر قسم الكتاب:',currentBook.category||'عام');if(!category)return;
+ currentBook.title=t.trim()||currentBook.title;currentBook.author=a;currentBook.category=category;
+ if(!await persist())return;
+ $('openBookTitle').textContent=currentBook.title;$('bookCategoryLabel').textContent=category;
+ if(currentBook.status==='published')setShelf(category);else renderBooks();
+}
 function nodeKind(depth){return ['باب','فصل','مبحث','مطلب'][depth]||'قسم'}
 function renderTree(){let out='';function walk(nodes,depth){nodes.forEach(n=>{let id=esc(n.id),kind=nodeKind(depth);out+=`<div class="tree-node depth-${depth}" data-node="${id}"><button class="node-title ${currentNode===n.id?'active':''}" onclick="readNode('${id}')"><span style="opacity:.65;font-size:12px">${kind} • </span>${esc(n.title)}</button><div class="node-tools">${depth<3?`<button class="plus" title="إضافة ${nodeKind(depth+1)}" onclick="addChild('${id}')">＋</button>`:''}<button class="move" title="تحريك لأعلى" onclick="moveNode('${id}',-1)">↑</button><button class="move" title="تحريك لأسفل" onclick="moveNode('${id}',1)">↓</button><button class="edit" title="تحرير" onclick="editNode('${id}')">✎</button><button class="del" title="حذف" onclick="deleteSpecificNode('${id}')">×</button></div></div>`;walk(n.children||[],depth+1)})}walk(currentBook.nodes,0);$('tree').innerHTML=out||'<div class="empty">لم تضف أبوابًا بعد. ابدأ بزر «إضافة باب جديد».</div>'}
 function findNode(nodes,id,parent=null){for(let n of nodes){if(n.id===id)return {node:n,parent};let r=findNode(n.children||[],id,n);if(r)return r}return null}
-function moveNode(id,direction){
+async function moveNode(id,direction){
  let found=findNode(currentBook.nodes,id);if(!found)return;
  let siblings=found.parent?(found.parent.children||[]):currentBook.nodes;
  let index=siblings.findIndex(n=>n.id===id),target=index+direction;
  if(index<0||target<0||target>=siblings.length){alert(direction<0?'هذا العنصر في أول القائمة بالفعل.':'هذا العنصر في آخر القائمة بالفعل.');return}
  [siblings[index],siblings[target]]=[siblings[target],siblings[index]];
- persist();renderTree();
+ if(!await persist())return;renderTree();
  if(currentNode){let active=findNode(currentBook.nodes,currentNode);if(active)readNode(currentNode)}
 }
 // ترتيب القراءة: باب ثم فصوله ومباحثه ومطالبه، ثم ننتقل تلقائيًا إلى العنصر التالي في الفهرس.
@@ -247,25 +392,33 @@ function readNode(id){
  const nextButton=next
   ? `<button onclick="readNode('${next.id}')">التالي — ${nextKind}: ${esc(next.title)} ←</button>`
   : `<button disabled>انتهى الكتاب — لا توجد عناوين أخرى.</button>`;
- $('reader').innerHTML=`<div class="row" style="justify-content:space-between"><span class="muted">${kind} من الكتاب</span><button class="small secondary" onclick="editNode('${id}')">تحرير هذا القسم</button></div><h1>${esc(r.node.title)}</h1><div class="reader-content">${r.node.content||'<p class="muted">لا يوجد محتوى بعد. اضغط تحرير لإضافة النص.</p>'}</div><div class="reader-next">${nextButton}</div>`;
+ $('reader').innerHTML=`<div class="row" style="justify-content:space-between"><span class="muted">${kind} من الكتاب</span><button class="small secondary" onclick="editNode('${id}')">تحرير هذا القسم</button></div><h1>${esc(r.node.title)}</h1><div class="reader-content">${r.node.content||'<p class="muted">لا يوجد محتوى بعد. اضغط تحرير لإضافة النص.</p>'}</div><div class="reader-edit-bottom"><button class="secondary" onclick="editNode('${id}')">✏️ تحرير هذا القسم</button></div><div class="reader-next">${nextButton}</div>`;
  $('reader').scrollIntoView({behavior:'smooth',block:'start'});
 }
 function addRootNode(){if(!currentBook)return;createNode(currentBook.nodes,0)}
 function addChild(parentId){let found=findNode(currentBook.nodes,parentId);if(!found)return;let depth=0;let locate=(nodes,d)=>{for(const n of nodes){if(n.id===parentId){depth=d;return true}if(locate(n.children||[],d+1))return true}return false};locate(currentBook.nodes,0);if(depth>=3)return;found.node.children=found.node.children||[];createNode(found.node.children,depth+1)}
-function createNode(target,depth){const title=prompt('اكتب عنوان '+nodeKind(depth)+':');if(!title||!title.trim())return;const node={id:uid(),title:title.trim(),content:'',children:[]};target.push(node);persist();currentNode=node.id;renderTree();editNode(node.id);$('bookMeta').textContent=(currentBook.author||'')+' • '+countNodes(currentBook.nodes)+' عنوان'}
-function deleteSpecificNode(id){$('editorPanel').classList.add('hidden');editId=null;let r=findNode(currentBook.nodes,id);if(!r)return;if(!confirm('حذف هذا '+nodeKind(depthOfNode(id))+' وكل ما تحته؟'))return;let arr=r.parent?r.parent.children:currentBook.nodes;arr.splice(arr.findIndex(x=>x.id===id),1);if(currentNode===id)currentNode=null;persist();renderTree();$('reader').innerHTML='<div class="empty">تم حذف العنصر.</div>';$('bookMeta').textContent=(currentBook.author||'')+' • '+countNodes(currentBook.nodes)+' عنوان'}
+async function createNode(target,depth){const title=prompt('اكتب عنوان '+nodeKind(depth)+':');if(!title||!title.trim())return;const node={id:uid(),title:title.trim(),content:'',children:[]};target.push(node);if(!await persist())return;currentNode=node.id;renderTree();editNode(node.id);$('bookMeta').textContent=(currentBook.author||'')+' • '+countNodes(currentBook.nodes)+' عنوان'}
+async function deleteSpecificNode(id){let r=findNode(currentBook.nodes,id);if(!r)return;if(!confirm('حذف هذا '+nodeKind(depthOfNode(id))+' وكل ما تحته؟'))return;cancelEdit();let arr=r.parent?r.parent.children:currentBook.nodes;arr.splice(arr.findIndex(x=>x.id===id),1);if(currentNode===id)currentNode=null;if(!await persist())return;renderTree();$('reader').innerHTML='<div class="empty">تم حذف العنصر.</div>';$('bookMeta').textContent=(currentBook.author||'')+' • '+countNodes(currentBook.nodes)+' عنوان'}
 function depthOfNode(id){let answer=0;function walk(ns,d){for(const n of ns||[]){if(n.id===id){answer=d;return true}if(walk(n.children||[],d+1))return true}return false}walk(currentBook.nodes,0);return answer}
-function editNode(id){let r=findNode(currentBook.nodes,id);if(!r)return;editId=id;$('editorTitle').textContent='تحرير: '+r.node.title;$('nodeTitle').value=r.node.title;$('editor').innerHTML=r.node.content||'';$('editorPanel').classList.remove('hidden');$('deleteNodeBtn').classList.remove('hidden');$('editorPanel').scrollIntoView({behavior:'smooth'})}
-function cancelEdit(){$('editorPanel').classList.add('hidden');editId=null}
-function saveNode(){let r=findNode(currentBook.nodes,editId);if(!r)return;r.node.title=$('nodeTitle').value.trim()||'بدون عنوان';r.node.content=$('editor').innerHTML;persist();$('editorPanel').classList.add('hidden');renderTree();readNode(editId);$('bookMeta').textContent=(currentBook.author||'')+' • '+countNodes(currentBook.nodes)+' عنوان'}
-function deleteNode(){if(editId)deleteSpecificNode(editId);cancelEdit()}
+function editNode(id){let r=findNode(currentBook.nodes,id);if(!r)return;resetImageEditor();editId=id;$('editorTitle').textContent='تحرير: '+r.node.title;$('nodeTitle').value=r.node.title;$('editor').innerHTML=r.node.content||'';$('editorPanel').classList.remove('hidden');$('deleteNodeBtn').classList.remove('hidden');$('editorPanel').scrollIntoView({behavior:'smooth'})}
+function cancelEdit(){resetImageEditor();$('editorPanel').classList.add('hidden');editId=null}
+async function saveNode(){
+ if(imageBusy){alert('انتظر حتى ينتهي تجهيز الصور.');return}
+ let r=currentBook&&findNode(currentBook.nodes,editId);if(!r)return;
+ clearSelectedImage();
+ const clean=$('editor').cloneNode(true);clean.querySelectorAll('[data-editor-selected]').forEach(img=>img.removeAttribute('data-editor-selected'));
+ r.node.title=$('nodeTitle').value.trim()||'بدون عنوان';r.node.content=clean.innerHTML;
+ const id=editId;if(!await persist())return;
+ cancelEdit();renderTree();readNode(id);$('bookMeta').textContent=(currentBook.author||'')+' • '+countNodes(currentBook.nodes)+' عنوان';
+}
+async function deleteNode(){if(editId)await deleteSpecificNode(editId)}
 // حفظ التحديد داخل المحرر حتى لا يضيع عند الضغط على أدوات التنسيق
 let savedEditorRange=null;
 function saveEditorSelection(){
  const editor=$('editor'),sel=window.getSelection();
  if(!editor||!sel||!sel.rangeCount)return;
  const range=sel.getRangeAt(0);
- if(editor.contains(range.commonAncestorContainer))savedEditorRange=range.cloneRange();
+ if(editId&&!$('editorPanel').classList.contains('hidden')&&editor.contains(range.commonAncestorContainer))savedEditorRange=range.cloneRange();
 }
 document.addEventListener('selectionchange',saveEditorSelection);
 function restoreEditorSelection(){
@@ -295,10 +448,125 @@ function insertNote(){applyEditorCommand('insertHTML','<div class="book-note"><b
 function insertDivider(){applyEditorCommand('insertHTML','<hr><p><br></p>')}
 function formatBlock(tag){if(tag)applyEditorCommand('formatBlock',tag)}
 function insertLink(){saveEditorSelection();let u=prompt('أدخل الرابط:');if(u)applyEditorCommand('createLink',u)}
-function backup(){let blob=new Blob([JSON.stringify({app:'مكتبتي الخاصة',version:3,exported:new Date().toISOString(),books,preferences,journalEntries},null,2)],{type:'application/json'});download(blob,'my-library-backup-'+new Date().toISOString().slice(0,10)+'.json')}
-function restoreBackup(e){let f=e.target.files[0];if(!f)return;let rd=new FileReader();rd.onload=()=>{try{let data=JSON.parse(rd.result);if(!Array.isArray(data.books))throw Error();if(!confirm('استبدال المكتبة الحالية بالنسخة الاحتياطية؟'))return;books=data.books;if(Array.isArray(data.journalEntries)){journalEntries=data.journalEntries;saveJournalData()}if(data.preferences)preferences={...preferences,...data.preferences};persist();savePreferences();applyPreferences();showHome();alert('تمت استعادة المكتبة.')}catch(x){alert('ملف النسخة الاحتياطية غير صالح.')}};rd.readAsText(f);e.target.value=''}
+// صور قابلة للقراءة دون اتصال: تُدمج بياناتها داخل HTML نفسه.
+let selectedImage=null,imageBusy=false,imageSession=0,imagePickRange=null;
+function clearSelectedImage(){
+ if(selectedImage)selectedImage.removeAttribute('data-editor-selected');
+ selectedImage=null;$('imageTools').classList.add('hidden');
+}
+function resetImageEditor(){
+ imageSession++;savedEditorRange=null;imagePickRange=null;clearSelectedImage();
+ imageBusy=false;$('insertImageBtn').disabled=false;$('saveNodeBtn').disabled=false;$('imageStatus').textContent='';
+ $('editorImageFile').value='';
+}
+function activeImageEditor(session){
+ return session===imageSession&&!!editId&&!$('editorPanel').classList.contains('hidden');
+}
+function selectEditorImage(img){
+ clearSelectedImage();
+ if(img&&$('editor').contains(img)){selectedImage=img;img.setAttribute('data-editor-selected','true');$('imageTools').classList.remove('hidden')}
+}
+function resizeSelectedImage(width){
+ if(!selectedImage||!$('editor').contains(selectedImage))return;
+ selectedImage.classList.add('book-inline-image');
+ selectedImage.removeAttribute('width');selectedImage.removeAttribute('height');
+ selectedImage.style.width=width===null?'auto':width+'%';
+ selectedImage.style.maxWidth='100%';selectedImage.style.height='auto';
+}
+function removeSelectedImage(){
+ if(!selectedImage||!$('editor').contains(selectedImage))return;
+ const img=selectedImage;clearSelectedImage();const range=document.createRange();
+ range.setStartBefore(img);range.collapse(true);img.remove();
+ $('editor').focus();const sel=window.getSelection();sel.removeAllRanges();sel.addRange(range);savedEditorRange=range.cloneRange();
+}
+$('editor').addEventListener('click',e=>{selectEditorImage(e.target.tagName==='IMG'?e.target:null)});
+$('editor').addEventListener('input',()=>{if(selectedImage&&!$('editor').contains(selectedImage))clearSelectedImage()});
+function currentImageRange(){
+ saveEditorSelection();
+ const ed=$('editor');
+ if(savedEditorRange&&ed.contains(savedEditorRange.commonAncestorContainer)){
+  const r=savedEditorRange.cloneRange();r.collapse(false);return r;
+ }
+ const r=document.createRange();r.selectNodeContents(ed);r.collapse(false);return r;
+}
+function pickEditorImages(){
+ if(imageBusy||!editId)return;
+ imagePickRange=currentImageRange();$('editorImageFile').value='';$('editorImageFile').click();
+}
+function readImageData(file){
+ return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.readAsDataURL(file)});
+}
+async function portableImage(file){
+ if(/svg/i.test(file.type)||/\.svgz?$/i.test(file.name||''))throw new Error('صيغة SVG غير مدعومة؛ استخدم PNG أو JPG.');
+ if(file.size>30*1024*1024)throw new Error('الصورة أكبر من 30 ميجابايت.');
+ const url=URL.createObjectURL(file);
+ try{
+  const image=await new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(new Error('تعذر قراءة هذه الصورة. جرّب PNG أو JPG.'));im.src=url});
+  const w=image.naturalWidth,h=image.naturalHeight;if(!w||!h)throw new Error('صورة غير صالحة.');
+  const type=file.type.toLowerCase();
+  if(type==='image/gif')return await readImageData(file);
+  if(/^(image\/(png|jpeg|webp|avif))$/.test(type)&&file.size<=900*1024&&Math.max(w,h)<=2000)return await readImageData(file);
+  const scale=Math.min(1,2000/Math.max(w,h)),canvas=document.createElement('canvas');
+  canvas.width=Math.max(1,Math.round(w*scale));canvas.height=Math.max(1,Math.round(h*scale));
+  const ctx=canvas.getContext('2d');if(!ctx)throw new Error('تعذر تجهيز الصورة.');
+  ctx.drawImage(image,0,0,canvas.width,canvas.height);
+  const data=canvas.toDataURL(type==='image/jpeg'?'image/jpeg':'image/webp',0.88);
+  if(data==='data:,')throw new Error('تعذر تحويل الصورة.');
+  return data;
+ }finally{URL.revokeObjectURL(url)}
+}
+async function insertEditorImageFiles(files,range){
+ if(!files.length||imageBusy||!editId)return;
+ const session=imageSession,ed=$('editor');
+ imageBusy=true;$('insertImageBtn').disabled=true;$('saveNodeBtn').disabled=true;clearSelectedImage();
+ const errors=[];let inserted=0;
+ try{
+  for(let i=0;i<files.length;i++){
+   if(!activeImageEditor(session))return;
+   $('imageStatus').textContent='جاري تجهيز الصورة '+(i+1)+' من '+files.length+'…';
+   try{
+    const data=await portableImage(files[i]);if(!activeImageEditor(session))return;
+    if(!ed.contains(range.commonAncestorContainer)){range=document.createRange();range.selectNodeContents(ed);range.collapse(false)}
+    const img=document.createElement('img');img.src=data;img.alt=(files[i].name||'صورة').replace(/\.[^.]+$/,'');img.className='book-inline-image';
+    img.style.maxWidth='100%';img.style.height='auto';
+    range.insertNode(img);range.setStartAfter(img);range.collapse(true);inserted++;
+   }catch(err){errors.push((files[i].name||'صورة')+': '+(err.message||'تعذر الإدراج'))}
+  }
+  if(!activeImageEditor(session))return;
+  if(inserted){
+   ed.focus();const sel=window.getSelection();sel.removeAllRanges();sel.addRange(range);savedEditorRange=range.cloneRange();
+   $('imageStatus').textContent='تم إدراج '+inserted+' صورة. اضغط «حفظ» لحفظها داخل الكتاب.';
+  }else $('imageStatus').textContent='لم تُدرج صور.';
+  if(errors.length)alert(errors.join('\n'));
+ }finally{
+  if(activeImageEditor(session)){imageBusy=false;$('insertImageBtn').disabled=false;$('saveNodeBtn').disabled=false}
+ }
+}
+function handleEditorImageFiles(e){
+ const files=[...(e.target.files||[])];e.target.value='';
+ const range=imagePickRange||currentImageRange();imagePickRange=null;
+ insertEditorImageFiles(files,range);
+}
+$('editor').addEventListener('paste',e=>{
+ const data=e.clipboardData;if(!data)return;
+ const files=[...data.items].filter(item=>item.kind==='file'&&item.type.startsWith('image/')).map(item=>item.getAsFile()).filter(Boolean);
+ if(files.length&&!data.getData('text/plain').trim()){e.preventDefault();insertEditorImageFiles(files,currentImageRange())}
+});
+function backup(){let blob=new Blob([JSON.stringify({app:'مكتبتي الخاصة',version:4,exported:new Date().toISOString(),books,preferences,journalEntries},null,2)],{type:'application/json'});download(blob,'my-library-backup-'+new Date().toISOString().slice(0,10)+'.json')}
+async function restoreBackup(e){
+ const f=e.target.files[0];e.target.value='';if(!f)return;
+ let data;try{data=JSON.parse(await f.text());if(!Array.isArray(data.books))throw new Error('Invalid backup')}catch(err){alert('ملف النسخة الاحتياطية غير صالح.');return}
+ if(!confirm('استبدال المكتبة الحالية بالنسخة الاحتياطية؟'))return;
+ const oldBooks=books;books=data.books;
+ if(!await persist()){books=oldBooks;return}
+ try{
+  if(Array.isArray(data.journalEntries)){journalEntries=normalizeJournalEntries(data.journalEntries);saveJournalData()}
+  if(data.preferences)preferences={...preferences,...data.preferences};
+  savePreferences();applyPreferences();showHome();alert('تمت استعادة المكتبة.');
+ }catch(err){showHome();alert('تمت استعادة الكتب، لكن تعذر استعادة بعض الإعدادات أو الأجندة.')}
+}
 function download(blob,name){let a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
-function exportBook(){let b=currentBook;let html=`<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>${esc(b.title)}</title><style>body{font-family:Tahoma;max-width:850px;margin:40px auto;padding:20px;line-height:2}h1,h2,h3{color:#17483d}</style><h1>${esc(b.title)}</h1><p>${esc(b.author||'')}</p>`;function walk(ns){ns.forEach(n=>{html+=`<h2>${esc(n.title)}</h2>${n.content||''}`;walk(n.children||[])})}walk(b.nodes);html+='</html>';download(new Blob([html],{type:'text/html;charset=utf-8'}),safeName(b.title)+'.html')}
+function exportBook(){let b=currentBook;let html=`<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>${esc(b.title)}</title><style>body{font-family:Tahoma;max-width:850px;margin:40px auto;padding:20px;line-height:2}h1,h2,h3{color:#17483d}img{max-width:100%!important;height:auto!important;vertical-align:middle}.book-inline-image{display:block;margin:12px auto}@media print{img{break-inside:avoid;page-break-inside:avoid}}</style><h1>${esc(b.title)}</h1><p>${esc(b.author||'')}</p>`;function walk(ns){ns.forEach(n=>{html+=`<h2>${esc(n.title)}</h2>${n.content||''}`;walk(n.children||[])})}walk(b.nodes);html+='</html>';download(new Blob([html],{type:'text/html;charset=utf-8'}),safeName(b.title)+'.html')}
 function printBook(){
  if(!currentBook)return;
  let b=currentBook;
@@ -310,7 +578,7 @@ function printBook(){
  #previewTools select,#previewTools input{border:0;border-radius:8px;padding:7px;color:#174f40;max-width:125px}
  #previewTools .toolgroup{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
  @media(max-width:650px){#bookPreview{padding:38px 25px;max-width:100%;background-size:100% 1123px}}
- #bookPreview:focus{outline:2px solid #9bc9b3}h1{color:${b.color||'#176b55'};text-align:center;border-bottom:2px solid;padding-bottom:15px}h2,h3{color:${b.color||'#176b55'};break-after:avoid;page-break-after:avoid}.chapter{break-inside:auto}img{max-width:100%}pre{direction:ltr;text-align:left;white-space:pre-wrap;background:#17231f;color:white;padding:12px;border-radius:8px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:7px}
+ #bookPreview:focus{outline:2px solid #9bc9b3}h1{color:${b.color||'#176b55'};text-align:center;border-bottom:2px solid;padding-bottom:15px}h2,h3{color:${b.color||'#176b55'};break-after:avoid;page-break-after:avoid}.chapter{break-inside:auto}img{max-width:100%!important;height:auto!important;vertical-align:middle;break-inside:avoid;page-break-inside:avoid}.book-inline-image{display:block;margin:12px auto}pre{direction:ltr;text-align:left;white-space:pre-wrap;background:#17231f;color:white;padding:12px;border-radius:8px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:7px}
  .page-break{height:1px;border-top:2px dashed #c45b45;margin:24px 0;position:relative;break-before:page;page-break-before:always}.page-break:after{content:'فاصل صفحة';position:absolute;top:-17px;right:8px;background:#fff;color:#a34a3b;padding:0 7px;font-size:11px}
  @page{size:A4;margin:2cm}@media print{body{max-width:none;margin:0;padding:0;background:#fff}#previewTools{display:none!important}#bookPreview{padding:0;box-shadow:none;min-height:0;max-width:none;background:#fff}.page-break{border:0;margin:0;height:0}}
  </style></head><body><div id="previewTools"><span>معاينة صفحات A4 تقريبية: ظلّل النص ثم اختر التنسيق، واضغط داخل الفقرة لإضافة فاصل قبلها أو عند موضع المؤشر.</span><div class="toolgroup"><button onpointerdown="savePreviewSelection()" onmousedown="event.preventDefault()" onclick="previewCmd('bold')"><b>B</b></button><button onpointerdown="savePreviewSelection()" onmousedown="event.preventDefault()" onclick="previewCmd('italic')"><i>I</i></button><button onpointerdown="savePreviewSelection()" onmousedown="event.preventDefault()" onclick="previewCmd('underline')"><u>U</u></button><select onpointerdown="savePreviewSelection()" onchange="previewBlock(this.value);this.selectedIndex=0"><option value="">نوع العنوان</option><option value="p">فقرة</option><option value="h2">عنوان فصل</option><option value="h3">عنوان فرعي</option><option value="h4">عنوان صغير</option></select><select onpointerdown="savePreviewSelection()" onchange="previewStyle('fontSize',this.value);this.selectedIndex=0"><option value="">حجم الخط</option><option value="16px">عادي</option><option value="18px">18</option><option value="20px">20</option><option value="24px">24</option><option value="28px">28</option><option value="32px">32</option></select><label>لون <input type="color" value="#174f40" onpointerdown="savePreviewSelection()" onchange="previewStyle('color',this.value)"></label><label>تمييز <input type="color" value="#fff29a" onpointerdown="savePreviewSelection()" onchange="previewStyle('backgroundColor',this.value)"></label></div><button onpointerdown="savePreviewSelection()" onmousedown="event.preventDefault()" onclick="addPageBreak()">＋ فاصل صفحة</button><button onmousedown="event.preventDefault()" onclick="removePageBreaks()">حذف الفواصل</button><button onclick="window.print()">طباعة / حفظ PDF</button></div><main id="bookPreview" contenteditable="true" spellcheck="false"><h1>${esc(b.title)}</h1><p style="text-align:center">${esc(b.author||'')}</p>`;
@@ -356,6 +624,7 @@ function removePageBreaks(){document.querySelectorAll('#bookPreview .page-break'
 function safeName(s){return (s||'book').replace(/[\\/:*?"<>|]/g,'_')}
 function codeText(el){return (el.innerText||el.textContent||'').replace(/\u00a0/g,' ').replace(/\r/g,'').trimEnd()}
 function looksLikeCode(el){
+ if(el.querySelector('img,table,figure'))return false;
  const t=codeText(el).trim();
  if(!t)return false;
  const strong=[
@@ -412,12 +681,15 @@ function prepareImportedCode(doc){
   el=inserted.nextElementSibling;
  }
 }
-function wordHtmlToNodes(html,preserveMedia=false){
- const doc=new DOMParser().parseFromString(html,'text/html');
- // في ملفات Word نتجنب الصور والجداول غير الضرورية، أما HTML فنحافظ على الجداول والصور الآمنة.
- if(!preserveMedia)doc.querySelectorAll('table,img,figure').forEach(x=>x.remove());
+function wordHtmlToNodes(html,preserveMedia=true){
+ const doc=sanitizeImportedHtml(html);
+ // لا تحذف الصور أو الجداول من Word وHTML، بما في ذلك الصور الموجودة مباشرة بين العناوين.
  prepareImportedCode(doc);
- const blocks=[...doc.body.children].filter(el=>/^(H1|H2|H3|P|UL|OL|BLOCKQUOTE|PRE|DIV)$/.test(el.tagName));
+ const blocks=[...doc.body.childNodes].map(node=>{
+  if(node.nodeType===1)return node;
+  if(node.nodeType===3&&node.textContent.trim()){const p=doc.createElement('p');p.textContent=node.textContent;return p}
+  return null;
+ }).filter(Boolean);
  const headings=blocks.filter(el=>/^H[1-3]$/.test(el.tagName));
  if(!headings.length){
    const content=blocks.map(el=>el.outerHTML).join('');
@@ -440,7 +712,7 @@ function wordHtmlToNodes(html,preserveMedia=false){
    }
    if(intro.length) addIntro();
    const depth=Math.max(0,Math.min(2,Number(el.tagName[1])-firstLevel));
-   const node={id:uid(),title:(el.textContent||'').trim()||'بدون عنوان',content:'',children:[]};
+   const node={id:uid(),title:(el.textContent||'').trim()||'بدون عنوان',content:[...el.querySelectorAll('img')].map(img=>img.outerHTML).join(''),children:[]};
    while(stack.length>depth) stack.pop();
    if(depth===0) roots.push(node);
    else if(stack[depth-1]) stack[depth-1].children.push(node);
@@ -490,7 +762,7 @@ async function importWord(e,into=false){
    if(choice.trim()==='1'){
      nodes=wordHtmlToNodes(result.value);
    }else{
-     const doc= new DOMParser().parseFromString(result.value,'text/html');
+     const doc=sanitizeImportedHtml(result.value);
      prepareImportedCode(doc);
      const content=doc.body.innerHTML.trim();
      nodes=content?[{id:uid(),title,content,children:[]}]:[];
@@ -498,14 +770,14 @@ async function importWord(e,into=false){
    if(!nodes.length){alert('لم أجد نصوصًا أو عناوين قابلة للاستيراد في الملف.');return}
    if(into&&currentBook){
      currentBook.nodes.push(...nodes);
-     persist();renderTree();
+     if(!await persist())return;renderTree();
      $('bookMeta').textContent=(currentBook.author||'')+' • '+countNodes(currentBook.nodes)+' عنوان';
      alert(choice.trim()==='1'
        ? 'تم الاستيراد مع تقسيم المحتوى حسب عناوين Word.'
        : 'تم استيراد الملف كاملًا داخل قسم واحد دون تقسيم.');
    }else{
-     const b={id:uid(),title,author:'',nodes,category:'عام',status:'draft',color:'#176b55',created:Date.now()};
-     books.unshift(b);persist();renderBooks();openBook(b.id);
+     const b={id:uid(),title,author:'',nodes,category:defaultBookCategory(),status:'draft',color:'#176b55',created:Date.now()};
+     books.unshift(b);if(!await persist())return;setShelf('draft');openBook(b.id);
      alert(choice.trim()==='1'
        ? 'تم إنشاء الكتاب وتقسيمه حسب عناوين Word.'
        : 'تم إنشاء الكتاب واستيراد الملف كاملًا دون تقسيم.');
@@ -527,8 +799,8 @@ function sanitizeImportedHtml(html){
   });
   if(el.tagName==='IMG'){
    const src=el.getAttribute('src')||'';
-   if(!/^(data:image\/(png|jpeg|gif|webp);base64,|https?:\/\/)/i.test(src))el.remove();
-   else {el.removeAttribute('srcset');el.style.maxWidth='100%'}
+   if(!/^(data:image\/(png|jpeg|jpg|gif|webp|avif|bmp);base64,|https?:\/\/)/i.test(src))el.remove();
+   else {el.removeAttribute('srcset');el.style.maxWidth='100%';el.style.height='auto'}
   }
  });
  return doc;
@@ -581,12 +853,12 @@ async function importPdfHtml(e,into=false){
   }
   if(!nodes.length){alert('لم أجد محتوى قابلًا للاستيراد في الملف.');return}
   if(into&&currentBook){
-   currentBook.nodes.push(...nodes);persist();renderTree();
+   currentBook.nodes.push(...nodes);if(!await persist())return;renderTree();
    $('bookMeta').textContent=(currentBook.author||'')+' • '+countNodes(currentBook.nodes)+' عنوان';
    alert(isPdf?'تم استخراج النص من ملف PDF وإضافته كفصل.':'تم استيراد ملف HTML مع الحفاظ على تنسيقاته وعناوينه قدر الإمكان.');
   }else{
-   const b={id:uid(),title:name,author:'',nodes,category:'عام',status:'draft',color:'#176b55',created:Date.now()};
-   books.unshift(b);persist();renderBooks();openBook(b.id);
+   const b={id:uid(),title:name,author:'',nodes,category:defaultBookCategory(),status:'draft',color:'#176b55',created:Date.now()};
+   books.unshift(b);if(!await persist())return;setShelf('draft');openBook(b.id);
    alert(isPdf?'تم إنشاء الكتاب واستخراج النص من ملف PDF.':'تم إنشاء الكتاب واستيراد محتوى HTML.');
   }
  }catch(err){
@@ -604,29 +876,112 @@ function toggleSettings(){$('appearancePanel').classList.toggle('open')}
 function setTheme(theme){preferences.theme=theme;savePreferences();applyPreferences()}
 function setBackground(e){let f=e.target.files&&e.target.files[0];if(!f)return;if(!f.type.startsWith('image/')){alert('اختر ملف صورة صحيحًا.');return}if(f.size>2*1024*1024){alert('يفضل اختيار صورة أقل من 2 ميجابايت حتى لا تمتلئ مساحة التخزين.');e.target.value='';return}let r=new FileReader();r.onload=()=>{preferences.background=r.result;savePreferences();applyPreferences()};r.readAsDataURL(f);e.target.value=''}
 function clearBackground(){preferences.background='';savePreferences();applyPreferences();$('backgroundFile').value=''}
-function setBookCover(e,id){let f=e.target.files&&e.target.files[0];if(!f)return;if(!f.type.startsWith('image/')){alert('اختر صورة غلاف صحيحة.');return}if(f.size>2*1024*1024){alert('حجم الغلاف كبير. اختر صورة أقل من 2 ميجابايت.');e.target.value='';return}let r=new FileReader();r.onload=()=>{let b=books.find(x=>x.id===id);if(!b)return;b.cover=r.result;try{persist();renderBooks()}catch(err){alert('تعذر حفظ الغلاف بسبب امتلاء مساحة التخزين.');b.cover=''}};r.readAsDataURL(f)}
+function setBookCover(e,id){let f=e.target.files&&e.target.files[0];if(!f)return;if(!f.type.startsWith('image/')){alert('اختر صورة غلاف صحيحة.');return}if(f.size>2*1024*1024){alert('حجم الغلاف كبير. اختر صورة أقل من 2 ميجابايت.');e.target.value='';return}let r=new FileReader();r.onload=async()=>{let b=books.find(x=>x.id===id);if(!b)return;b.cover=r.result;if(await persist())renderBooks()};r.readAsDataURL(f)}
 
 
-function loadJournal(){try{journalEntries=JSON.parse(localStorage.getItem(JOURNAL_DB)||'[]');if(!Array.isArray(journalEntries))journalEntries=[]}catch(e){journalEntries=[]}}
+// هيكل الأجندة واحد في التحرير والبحث والقراءة والطباعة.
+const JOURNAL_FIELDS=[
+ {key:'words',id:'jWords',title:'شرح الكلمات والمعاني'},
+ {key:'easyTafsir',id:'jEasyTafsir',title:'التفسير الميسر'},
+ {key:'hadith',id:'jHadith',title:'أحاديث وأسباب نزول'},
+ {key:'expandedTafsir',id:'jExpandedTafsir',title:'وقفات مع تفاسير موسعة'},
+ {key:'guidance',id:'jGuidance',title:'هدايات الآيات'}
+];
+function journalText(value){return String(value??'')}
+function journalParts(entry){
+ return [...JOURNAL_FIELDS.map(f=>[f.title,journalText(entry[f.key])]),['المراجع',journalText(entry.sources)]];
+}
+// الترحيل لا يضيف تفسيرًا من عند البرنامج ولا يحذف محتوى قديمًا.
+// تنقل الخلاصة والأقوال إلى الحقول المناسبة، والفوائد والتدبر والتطبيق مع عناوينها إلى الهدايات.
+function normalizeJournalEntry(entry){
+ const e={...entry};
+ if(e.journalSchema!==2){
+  const labeled=[['فوائد علمية وإيمانية',e.benefits],['وقفة تدبرية',e.reflection],['التطبيق العملي',e.action]]
+   .filter(([,value])=>journalText(value).trim()).map(([title,value])=>title+':\n'+journalText(value)).join('\n\n');
+  const join=(a,b)=>[journalText(a),journalText(b)].filter(v=>v.trim()).filter((v,i,all)=>all.indexOf(v)===i).join('\n\n');
+  e.easyTafsir=join(e.easyTafsir,e.summary);
+  e.expandedTafsir=join(e.expandedTafsir,e.tafsir);
+  e.guidance=join(e.guidance,labeled);
+  delete e.summary;delete e.tafsir;delete e.benefits;delete e.reflection;delete e.action;
+  e.journalSchema=2;
+ }
+ for(const f of JOURNAL_FIELDS)e[f.key]=journalText(e[f.key]);
+ e.date=journalText(e.date);e.surah=journalText(e.surah);e.ayat=journalText(e.ayat);e.sources=journalText(e.sources);
+ e.prayers=Array.isArray(e.prayers)?e.prayers.map(journalText):[];
+ return e;
+}
+function normalizeJournalEntries(entries){return Array.isArray(entries)?entries.filter(e=>e&&typeof e==='object'&&!Array.isArray(e)).map(normalizeJournalEntry):[]}
+function loadJournal(){try{journalEntries=normalizeJournalEntries(JSON.parse(localStorage.getItem(JOURNAL_DB)||'[]'))}catch(e){journalEntries=[]}}
 function saveJournalData(){localStorage.setItem(JOURNAL_DB,JSON.stringify(journalEntries))}
+function commitJournalEntries(next){
+ const previous=journalEntries;journalEntries=next;
+ try{saveJournalData();return true}catch(error){journalEntries=previous;alert('تعذر حفظ الأجندة. تأكد من توفر مساحة تخزين ثم حاول مرة أخرى.');return false}
+}
 function localToday(){let d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
-function showJournal(){$('home').classList.add('hidden');$('bookView').classList.add('hidden');$('editorPanel').classList.add('hidden');$('journalView').classList.remove('hidden');$('journalReader').classList.add('hidden');cancelJournalEdit();renderJournalEntries()}
-function newJournalEntry(){currentJournalId=null;$('journalEditor').classList.remove('hidden');$('journalEditorTitle').textContent='صفحة يومية جديدة';$('jDate').value=localToday();['jSurah','jAyat','jSummary','jTafsir','jBenefits','jReflection','jAction','jSources'].forEach(id=>$(id).value='');document.querySelectorAll('input[name="jPrayer"]').forEach(x=>x.checked=false);$('deleteJournalBtn').classList.add('hidden');$('journalEditor').scrollIntoView({behavior:'smooth',block:'start'})}
-function editJournalEntry(id){let e=journalEntries.find(x=>x.id===id);if(!e)return;currentJournalId=id;$('journalEditor').classList.remove('hidden');$('journalEditorTitle').textContent='تعديل صفحة '+e.date;$('jDate').value=e.date||'';$('jSurah').value=e.surah||'';$('jAyat').value=e.ayat||'';$('jSummary').value=e.summary||'';$('jTafsir').value=e.tafsir||'';$('jBenefits').value=e.benefits||'';$('jReflection').value=e.reflection||'';$('jAction').value=e.action||'';$('jSources').value=e.sources||'';document.querySelectorAll('input[name="jPrayer"]').forEach(x=>x.checked=(e.prayers||[]).includes(x.value));$('deleteJournalBtn').classList.remove('hidden');$('journalEditor').scrollIntoView({behavior:'smooth',block:'start'})}
-function saveJournalEntry(){let date=$('jDate').value;if(!date){alert('اختر تاريخ الصفحة أولًا.');return}let entry={id:currentJournalId||uid(),date,surah:$('jSurah').value.trim(),ayat:$('jAyat').value.trim(),prayers:[...document.querySelectorAll('input[name="jPrayer"]:checked')].map(x=>x.value),summary:$('jSummary').value,tafsir:$('jTafsir').value,benefits:$('jBenefits').value,reflection:$('jReflection').value,action:$('jAction').value,sources:$('jSources').value,updatedAt:new Date().toISOString()};let i=journalEntries.findIndex(x=>x.id===entry.id);if(i>=0)journalEntries[i]=entry;else journalEntries.push(entry);saveJournalData();renderJournalEntries();cancelJournalEdit();alert('تم حفظ صفحة الأجندة.')}
+function showJournal(){resetImageEditor();editId=null;$('home').classList.add('hidden');$('bookView').classList.add('hidden');$('editorPanel').classList.add('hidden');$('journalView').classList.remove('hidden');$('journalReader').classList.add('hidden');cancelJournalEdit();renderJournalEntries()}
+function fillJournalEditor(entry={}){
+ $('jSurah').value=entry.surah||'';$('jAyat').value=entry.ayat||'';$('jSources').value=entry.sources||'';
+ for(const field of JOURNAL_FIELDS)$(field.id).value=entry[field.key]||'';
+ document.querySelectorAll('input[name="jPrayer"]').forEach(x=>x.checked=(entry.prayers||[]).includes(x.value));
+}
+function newJournalEntry(){
+ currentJournalId=null;$('journalEditor').classList.remove('hidden');$('journalEditorTitle').textContent='صفحة يومية جديدة';$('jDate').value=localToday();
+ fillJournalEditor();$('deleteJournalBtn').classList.add('hidden');$('journalEditor').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function editJournalEntry(id){
+ let e=journalEntries.find(x=>x.id===id);if(!e)return;currentJournalId=id;$('journalEditor').classList.remove('hidden');
+ $('journalEditorTitle').textContent='تعديل صفحة '+e.date;$('jDate').value=e.date||'';fillJournalEditor(e);
+ $('deleteJournalBtn').classList.remove('hidden');$('journalEditor').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function saveJournalEntry(){
+ let date=$('jDate').value;if(!date){alert('اختر تاريخ الصفحة أولًا.');return}
+ let entry={id:currentJournalId||uid(),journalSchema:2,date,surah:$('jSurah').value.trim(),ayat:$('jAyat').value.trim(),prayers:[...document.querySelectorAll('input[name="jPrayer"]:checked')].map(x=>x.value),sources:$('jSources').value,updatedAt:new Date().toISOString()};
+ for(const field of JOURNAL_FIELDS)entry[field.key]=$(field.id).value;
+ let next=[...journalEntries],i=next.findIndex(x=>x.id===entry.id);if(i>=0)next[i]=entry;else next.push(entry);
+ if(!commitJournalEntries(next))return;
+ renderJournalEntries();cancelJournalEdit();if(!$('journalReader').classList.contains('hidden'))renderJournalReader();alert('تم حفظ صفحة الأجندة.');
+}
 function cancelJournalEdit(){$('journalEditor').classList.add('hidden');currentJournalId=null}
-function deleteJournalEntry(){if(!currentJournalId||!confirm('هل تريد حذف هذه الصفحة نهائيًا؟'))return;journalEntries=journalEntries.filter(x=>x.id!==currentJournalId);saveJournalData();cancelJournalEdit();renderJournalEntries()}
-function renderJournalEntries(){let q=($('journalSearch')?.value||'').trim().toLowerCase();let arr=[...journalEntries].sort((a,b)=>(b.date||'').localeCompare(a.date||''));arr=arr.filter(e=>[e.date,e.surah,e.ayat,e.summary,e.tafsir,e.benefits,e.reflection,e.action,e.sources,(e.prayers||[]).join(' ')].join(' ').toLowerCase().includes(q));$('journalList').innerHTML=arr.length?arr.map(e=>`<div class="journal-entry"><h3>${escapeHtml(e.date||'بلا تاريخ')} ${e.surah?'— '+escapeHtml(e.surah):''}</h3><p>${e.ayat?'الآيات: '+escapeHtml(e.ayat)+' · ':''}${(e.prayers||[]).length?'الصلاة: '+escapeHtml(e.prayers.join('، ')):''}</p><p>${escapeHtml((e.summary||e.tafsir||e.benefits||'لا توجد ملاحظات بعد').slice(0,190))}</p><div class="row"><button class="small" onclick="editJournalEntry('${e.id}')">فتح وتعديل</button><button class="small secondary" onclick="printJournalEntry('${e.id}')">طباعة</button></div></div>`).join(''):'<div class="empty">لا توجد صفحات بعد. ابدأ بإضافة صفحة اليوم.</div>'}
+function deleteJournalEntry(){
+ if(!currentJournalId||!confirm('هل تريد حذف هذه الصفحة نهائيًا؟'))return;
+ if(!commitJournalEntries(journalEntries.filter(x=>x.id!==currentJournalId)))return;cancelJournalEdit();renderJournalEntries();
+ if(!$('journalReader').classList.contains('hidden'))renderJournalReader();
+}
+function renderJournalEntries(){
+ let q=($('journalSearch')?.value||'').trim().toLowerCase();let arr=[...journalEntries].sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+ arr=arr.filter(e=>[e.date,e.surah,e.ayat,...JOURNAL_FIELDS.map(f=>e[f.key]),e.sources,(e.prayers||[]).join(' ')].join(' ').toLowerCase().includes(q));
+ $('journalList').innerHTML=arr.length?arr.map(e=>{
+  const excerpt=JOURNAL_FIELDS.map(f=>e[f.key]).find(value=>journalText(value).trim())||'لا توجد ملاحظات بعد';
+  return `<div class="journal-entry"><h3>${escapeHtml(e.date||'بلا تاريخ')} ${e.surah?'— '+escapeHtml(e.surah):''}</h3><p>${e.ayat?'الآيات: '+escapeHtml(e.ayat)+' · ':''}${(e.prayers||[]).length?'الصلاة: '+escapeHtml(e.prayers.join('، ')):''}</p><p>${escapeHtml(excerpt.slice(0,190))}</p><div class="row"><button class="small" onclick="editJournalEntry('${escapeHtml(e.id)}')">فتح وتعديل</button><button class="small secondary" onclick="printJournalEntry('${escapeHtml(e.id)}')">طباعة</button></div></div>`;
+ }).join(''):'<div class="empty">لا توجد صفحات بعد. ابدأ بإضافة صفحة اليوم.</div>';
+}
 function sortedJournalForReading(){return [...journalEntries].sort((a,b)=>(a.date||'').localeCompare(b.date||''))}
 function openJournalReader(index=0){let arr=sortedJournalForReading();if(!arr.length){alert('لا توجد صفحات محفوظة لتقرأها بعد.');return}$('journalEditor').classList.add('hidden');$('journalReader').classList.remove('hidden');currentJournalReadIndex=Math.max(0,Math.min(index,arr.length-1));renderJournalReader();$('journalReader').scrollIntoView({behavior:'smooth',block:'start'})}
 function closeJournalReader(){$('journalReader').classList.add('hidden');$('journalList').scrollIntoView({behavior:'smooth',block:'start'})}
-function renderJournalReader(){let arr=sortedJournalForReading();if(!arr.length){closeJournalReader();return}currentJournalReadIndex=Math.max(0,Math.min(currentJournalReadIndex,arr.length-1));let e=arr[currentJournalReadIndex];let parts=[['المعنى الإجمالي للآيات',e.summary],['فوائد تفسيرية وأقوال المفسرين',e.tafsir],['فوائد علمية وإيمانية',e.benefits],['وقفة تدبرية',e.reflection],['التطبيق العملي',e.action],['المراجع',e.sources]];$('journalBookPage').innerHTML=`<div class="book-meta">${escapeHtml(e.date||'بلا تاريخ')} · ${escapeHtml((e.prayers||[]).join('، ')||'')} </div><h2>${escapeHtml(e.surah||'ورد قرآني')}</h2><div class="book-meta">الآيات: ${escapeHtml(e.ayat||'غير محددة')}</div>${parts.map(([title,value])=>value&&String(value).trim()?`<section><h3>${title}</h3><div class="book-part">${escapeHtml(value)}</div></section>`:'').join('')||'<p class="muted">لا توجد تفاصيل مدونة في هذه الصفحة.</p>'}`;$('journalReaderIndex').innerHTML=arr.map((x,i)=>`<button class="small ${i===currentJournalReadIndex?'':'secondary'}" onclick="openJournalReader(${i})">${escapeHtml(x.date||'بلا تاريخ')} · ${escapeHtml(x.surah||'ورد')}</button>`).join('');$('journalPageCount').textContent=`صفحة ${currentJournalReadIndex+1} من ${arr.length}`;$('journalPrevBtn').disabled=currentJournalReadIndex===0;$('journalNextBtn').disabled=currentJournalReadIndex===arr.length-1}
+function renderJournalReader(){
+ let arr=sortedJournalForReading();if(!arr.length){closeJournalReader();return}
+ currentJournalReadIndex=Math.max(0,Math.min(currentJournalReadIndex,arr.length-1));let e=arr[currentJournalReadIndex];
+ $('journalBookPage').innerHTML=`<div class="book-meta">${escapeHtml(e.date||'بلا تاريخ')}${(e.prayers||[]).length?' · '+escapeHtml(e.prayers.join('، ')):''}</div><h2>${escapeHtml(e.surah||'ورد قرآني')}</h2><div class="book-meta">الآيات: ${escapeHtml(e.ayat||'غير محددة')}</div>${journalParts(e).map(([title,value])=>value.trim()?`<section><h3>${title}</h3><div class="book-part">${escapeHtml(value)}</div></section>`:'').join('')||'<p class="muted">لا توجد تفاصيل مدونة في هذه الصفحة.</p>'}`;
+ $('journalReaderIndex').innerHTML=arr.map((x,i)=>`<button class="small ${i===currentJournalReadIndex?'':'secondary'}" onclick="openJournalReader(${i})">${escapeHtml(x.date||'بلا تاريخ')} · ${escapeHtml(x.surah||'ورد')}</button>`).join('');
+ $('journalPageCount').textContent=`صفحة ${currentJournalReadIndex+1} من ${arr.length}`;$('journalPrevBtn').disabled=currentJournalReadIndex===0;$('journalNextBtn').disabled=currentJournalReadIndex===arr.length-1;
+}
 function moveJournalPage(step){currentJournalReadIndex+=step;renderJournalReader();$('journalBookPage').scrollIntoView({behavior:'smooth',block:'start'})}
 function editCurrentJournalPage(){let e=sortedJournalForReading()[currentJournalReadIndex];if(!e)return;$('journalReader').classList.add('hidden');editJournalEntry(e.id)}
 function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function journalPrintHtml(e){return `<html lang="ar" dir="rtl"><meta charset="utf-8"><title>أجندة القرآن والتفسير</title><style>body{font-family:Tahoma,Arial;line-height:1.9;padding:25px;color:#26372d}h1{color:#176b55;border-bottom:2px solid #176b55;padding-bottom:8px}.part{margin:16px 0;white-space:pre-wrap}.part b{display:block;color:#176b55;margin-bottom:4px}</style><h1>📖 أجندة القرآن والتفسير</h1><h2>${escapeHtml(e.date||'')} — ${escapeHtml(e.surah||'')}</h2><p>الآيات: ${escapeHtml(e.ayat||'')} | الصلاة: ${escapeHtml((e.prayers||[]).join('، '))}</p>${[['المعنى الإجمالي',e.summary],['فوائد تفسيرية وأقوال المفسرين',e.tafsir],['فوائد علمية وإيمانية',e.benefits],['وقفة تدبرية',e.reflection],['التطبيق العملي',e.action],['المراجع',e.sources]].map(([k,v])=>`<div class="part"><b>${k}</b>${escapeHtml(v||'')}</div>`).join('')}</html>`}
-function printJournalEntry(id){let e=journalEntries.find(x=>x.id===id);if(!e)return;let w=window.open('','_blank');if(!w){alert('اسمح بفتح النوافذ المنبثقة للطباعة.');return}w.document.write(journalPrintHtml(e));w.document.close();w.focus();w.print()}
-function printJournal(){let content=[...journalEntries].sort((a,b)=>(a.date||'').localeCompare(b.date||'')).map(e=>journalPrintHtml(e).replace(/^.*?<body>|<\/body>.*$/s,'' )).join('<div style="page-break-after:always"></div>');let w=window.open('','_blank');if(!w){alert('اسمح بفتح النوافذ المنبثقة للطباعة.');return}w.document.write('<html lang="ar" dir="rtl"><meta charset="utf-8"><body>'+content+'</body></html>');w.document.close();w.focus();w.print()}
+function journalPrintPage(e){
+ return `<article class="journal-print-page"><h2>${escapeHtml(e.date||'')} — ${escapeHtml(e.surah||'ورد قرآني')}</h2><p>الآيات: ${escapeHtml(e.ayat||'غير محددة')} ${(e.prayers||[]).length?' | الصلاة: '+escapeHtml(e.prayers.join('، ')):''}</p>${journalParts(e).map(([title,value])=>value.trim()?`<section class="part"><h3>${title}</h3><div class="part-text">${escapeHtml(value)}</div></section>`:'').join('')||'<p>لا توجد تفاصيل مدونة في هذه الصفحة.</p>'}</article>`;
+}
+function journalPrintHtml(entries){
+ if(!Array.isArray(entries))entries=[entries];
+ return `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>أجندة القرآن والتفسير</title><style>body{font-family:Tahoma,Arial;line-height:1.9;padding:25px;color:#26372d;max-width:850px;margin:auto}h1{color:#176b55;border-bottom:2px solid #176b55;padding-bottom:8px}h2,h3{color:#176b55;break-after:avoid;page-break-after:avoid}.part{margin:16px 0}.part h3{margin:0 0 4px}.part-text{white-space:pre-wrap;overflow-wrap:anywhere}@media print{body{padding:0;max-width:none}.journal-print-page+.journal-print-page{break-before:page;page-break-before:always}}</style></head><body><h1>📖 أجندة القرآن والتفسير</h1>${entries.map(journalPrintPage).join('')}</body></html>`;
+}
+function openJournalPrint(entries){
+ if(!entries.length){alert('لا توجد صفحات محفوظة للطباعة.');return}
+ let w=window.open('','_blank');if(!w){alert('اسمح بفتح النوافذ المنبثقة للطباعة.');return}
+ w.document.open();w.document.write(journalPrintHtml(entries));w.document.close();w.focus();w.print();
+}
+function printJournalEntry(id){let e=journalEntries.find(x=>x.id===id);if(e)openJournalPrint([e])}
+function printJournal(){openJournalPrint(sortedJournalForReading())}
 
 loadPreferences();
 loadJournal();
